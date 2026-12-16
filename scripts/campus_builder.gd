@@ -753,27 +753,30 @@ func _add_roof_panel(node_name: String, position: Vector3, dimensions: Vector3, 
 	mesh_instance.rotation.z = slope
 	add_child(mesh_instance)
 
-func _add_window(position: Vector3, glass: Material, trim: Material, width: float, height: float) -> void:
+func _add_window(position: Vector3, glass: Material, trim: Material, width: float, height: float, rotation_y: float = 0.0) -> void:
 	var frame := MeshInstance3D.new()
 	var frame_mesh := BoxMesh.new()
 	frame_mesh.size = Vector3(width + 0.28, height + 0.25, 0.16)
 	frame.mesh = frame_mesh
 	frame.material_override = trim
 	frame.position = position
+	frame.rotation.y = rotation_y
 	add_child(frame)
 	var pane := MeshInstance3D.new()
 	var pane_mesh := BoxMesh.new()
 	pane_mesh.size = Vector3(width, height, 0.08)
 	pane.mesh = pane_mesh
 	pane.material_override = glass
-	pane.position = position + Vector3(0.0, 0.0, -0.11)
+	pane.position = position + Vector3(0.0, 0.0, -0.11).rotated(Vector3.UP, rotation_y)
+	pane.rotation.y = rotation_y
 	add_child(pane)
 	var sill := MeshInstance3D.new()
 	var sill_mesh := BoxMesh.new()
 	sill_mesh.size = Vector3(width + 0.45, 0.18, 0.35)
 	sill.mesh = sill_mesh
 	sill.material_override = trim
-	sill.position = position + Vector3(0.0, -height * 0.53, -0.16)
+	sill.position = position + Vector3(0.0, -height * 0.53, -0.16).rotated(Vector3.UP, rotation_y)
+	sill.rotation.y = rotation_y
 	add_child(sill)
 
 func _add_pillar(position: Vector3, material: Material, radius: float, height: float) -> void:
