@@ -1,15 +1,12 @@
 # Project status
 
-- Project: Fergusson College 3D Prototype
-- Version: 1.2
-- Engine target: Godot 4.7.2 (4.7.x project feature tag)
+- Project: GTA Pune – FC Road v1.5
+- Engine target: Godot 4.7.2
 - Renderer: Mobile
-- Scope: Low-poly Fergusson College campus blockout and initial surrounding road network
-- Orientation: FC Road at the SOUTH/bottom edge of the top-down development map
-- Main Building: corrected orientation, entrance faces campus interior
-- Controls preserved: Walk + Fly modes, virtual joystick, right-side look drag, UP/DOWN in Fly mode
-- v1.0.1: user previously confirmed successful launch and working movement/camera modes
-- v1.1.1: user supplied screenshots showing the corrected campus and road layout running in Godot
-- v1.2: campus additions written and source reviewed; awaiting Godot 4.7.2 import/runtime test
-- Testing level reached for v1.2: L1-L2 only
-- Godot CLI/runtime is not available in this build environment; no runtime or Android test is claimed
+- Base: Fergusson College campus prototype with v1.3 + v1.4 city roads and landmarks.
+- FC Road: remains along the south/bottom edge of the development map.
+- v1.5: 3 double-storey buildings, 3 triple-storey buildings, 2 commercial buildings and 4 named shops added along FC Road.
+- Metro: both elevated station blockouts now have stair access, visible treads, collision-enabled landings and a continuous walkable ramp collider.
+- Collision: building bodies and stair/ramp structures include collision.
+- Controls preserved: virtual joystick, right-side look drag, Walk/Fly modes.
+- GitHub source committed. Godot 4.7.2 import/runtime and Android device testing are still pending.
