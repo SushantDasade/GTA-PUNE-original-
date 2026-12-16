@@ -5,6 +5,7 @@
 - Visual direction: hybrid realism, balanced for Android performance.
 - Map: frozen. No roads, landmarks, shop locations, player spawn or control layout intentionally changed.
 - Main Building: ornate front facade moved to the south/courtyard-facing side (+Z), based on the user's Fergusson College photograph; U-shaped footprint and primary collision volumes retained.
+- Main Building uses a tileable weathered grey-brown stone masonry SVG texture, with procedural roughness and normal detail.
 - Architecture details: segmented Gothic arches, three central entry bays, upper arched windows, circular stone windows, balcony rails, belt courses, stone materials and tiled roof planes.
 - FC Road streetscape: fascia/name boards, awnings, sale placards, stock crates, dustbins and simple streetlights added along existing shop frontage/sidewalk.
 - Surface detail: generated seamless noise albedo/roughness and subtle normal maps for stone, asphalt and paving; FC Road footpath has visible slab joints.
