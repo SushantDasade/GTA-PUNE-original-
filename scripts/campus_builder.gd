@@ -13,17 +13,30 @@ func build() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.72, 0.76, 0.80)
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_color = Color(0.78, 0.81, 0.84)
+	environment.ambient_light_energy = 0.78
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.04
+	# Balanced colour grading for richer greens and warmer stone.
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.02
+	environment.adjustment_contrast = 1.07
+	environment.adjustment_saturation = 1.10
+	# Gentle distance haze adds depth without hiding nearby streets.
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.68, 0.77, 0.84)
+	environment.fog_density = 0.00065
+	environment.fog_sun_scatter = 0.12
 	world_environment.environment = environment
 	add_child(world_environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.18
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 85.0
+	sun.directional_shadow_max_distance = 115.0
+	sun.shadow_bias = 0.045
+	sun.shadow_normal_bias = 1.35
 	add_child(sun)
 
 	var grass := _mat(Color(0.27, 0.39, 0.23), 1.0)
@@ -682,10 +695,32 @@ func _add_tree(position: Vector3, trunk_material: Material, leaf_material: Mater
 	var sphere := SphereMesh.new()
 	sphere.radius = 3.0
 	sphere.height = 5.8
+	sphere.radial_segments = 16
+	sphere.rings = 8
 	crown.mesh = sphere
 	crown.material_override = leaf_material
 	crown.position = position + Vector3(0.0, 5.3, 0.0)
 	add_child(crown)
+
+	# Overlapping low-poly leaf masses give each canopy a fuller silhouette.
+	var cluster_offsets := [
+		Vector3(-1.55, 0.45, 0.15),
+		Vector3(1.45, 0.35, -0.35),
+		Vector3(0.15, 1.25, 1.35)
+	]
+	for cluster_index in range(cluster_offsets.size()):
+		var cluster := MeshInstance3D.new()
+		cluster.name = "TreeCanopyCluster_%02d" % cluster_index
+		var cluster_mesh := SphereMesh.new()
+		cluster_mesh.radius = 2.05
+		cluster_mesh.height = 4.0
+		cluster_mesh.radial_segments = 12
+		cluster_mesh.rings = 6
+		cluster.mesh = cluster_mesh
+		cluster.material_override = leaf_material
+		cluster.position = position + Vector3(0.0, 5.3, 0.0) + cluster_offsets[cluster_index]
+		cluster.scale = Vector3(1.0, 0.88, 1.0)
+		add_child(cluster)
 
 func _add_sign(text_value: String, position: Vector3, font_size: float) -> void:
 	var label := Label3D.new()
