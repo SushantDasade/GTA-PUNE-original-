@@ -12,6 +12,7 @@
 - Added three prominent arched entrance bays, three upper Gothic arched windows, circular stone windows, side-wing arched windows, balcony slabs/rails, stone courses, and richer stone materials.
 - Kept the red-brown pitched roof treatment and added side-pavilion roof details.
 - Added FC Road shop fascia/name boards, awnings, sale placards, stock crates, dustbins and streetlights along the existing frontage.
+- Added subtle procedural normal detail and footpath slab joints for better surface response.
 - No new roads or map expansion.
 
 ## Remaining placement decision
