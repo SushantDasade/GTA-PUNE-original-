@@ -465,10 +465,11 @@ func _build_city_shopfronts() -> void:
 		_add_sign(fc_shop_names[i], Vector3(x, 5.0, 151.2), 0.72)
 	for i in range(4):
 		var z := -145.0 + float(i) * 30.0
-		_add_static_box("JMStreet_Shop_%02d" % i, Vector3(235, 3.2, z), Vector3(13, 6.4, 20), wall_b if i % 2 == 0 else wall_a)
-		_add_roof_panel("JMStreet_ShopRoof_%02d" % i, Vector3(235, 6.5, z), Vector3(13.5, 0.4, 20.5), 0.0, roof)
-		_add_window(Vector3(228.2, 2.8, z), glass, trim, 5.0, 3.0)
-		_add_sign("CAFE / SHOP", Vector3(227.8, 5.0, z), 0.62)
+		# Keep this shop row clear of the Peth connector and metro stair approaches.
+		_add_static_box("JMStreet_Shop_%02d" % i, Vector3(255, 3.2, z), Vector3(13, 6.4, 20), wall_b if i % 2 == 0 else wall_a)
+		_add_roof_panel("JMStreet_ShopRoof_%02d" % i, Vector3(255, 6.5, z), Vector3(13.5, 0.4, 20.5), 0.0, roof)
+		_add_window(Vector3(248.2, 2.8, z), glass, trim, 5.0, 3.0)
+		_add_sign("CAFE / SHOP", Vector3(247.8, 5.0, z), 0.62)
 
 func _build_fc_road_buildings() -> void:
 	# Eight collision-enabled street buildings: four on each side of FC Road.
@@ -483,8 +484,8 @@ func _build_fc_road_buildings() -> void:
 
 	# North side (college side): 2 double-storey, 1 triple-storey, 1 commercial.
 	_build_fc_road_building("FCNorth_Double_01", Vector3(-165, 0, 92), 2, 26.0, 15.0, wall_a, roof, glass, trim, "FC ROAD RESIDENCES")
-	_build_fc_road_building("FCNorth_Triple_01", Vector3(-115, 0, 92), 3, 26.0, 15.0, wall_b, roof, glass, trim, "DECCAN HOUSE")
-	_build_fc_road_building("FCNorth_Commercial_01", Vector3(115, 0, 92), 3, 28.0, 16.0, wall_c, roof, glass, trim, "FC BUSINESS CENTRE", true)
+	_build_fc_road_building("FCNorth_Triple_01", Vector3(-128, 0, 92), 3, 20.0, 15.0, wall_b, roof, glass, trim, "DECCAN HOUSE")
+	_build_fc_road_building("FCNorth_Commercial_01", Vector3(128, 0, 92), 3, 20.0, 16.0, wall_c, roof, glass, trim, "FC BUSINESS CENTRE", true)
 	_build_fc_road_building("FCNorth_Double_02", Vector3(165, 0, 92), 2, 26.0, 15.0, wall_b, roof, glass, trim, "CITY APARTMENTS")
 
 	# South side: 1 double-storey, 2 triple-storey, 1 commercial.
