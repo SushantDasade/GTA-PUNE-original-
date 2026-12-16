@@ -37,9 +37,41 @@ func _build_world() -> void:
 func _add_tapri() -> void:
 	var tapri := TapriScene.instantiate() as Node3D
 	tapri.name = "FC_Road_Tapri"
+	# Double the original kiosk dimensions while keeping its sidewalk placement.
+	tapri.scale = Vector3(2.0, 2.0, 2.0)
 	# FC Road south sidewalk. The model's +Z customer-facing side points toward the player.
 	tapri.position = Vector3(12.0, 0.08, 139.2)
 	add_child(tapri)
+	_add_tapri_collision(tapri)
+
+func _add_tapri_collision(tapri: Node3D) -> void:
+	# One inexpensive box collider around the imported kiosk's visible meshes.
+	var mesh_bounds: Array[AABB] = []
+	_collect_tapri_mesh_bounds(tapri, tapri, mesh_bounds)
+	if mesh_bounds.is_empty():
+		push_warning("Tapri collision was not created: no MeshInstance3D nodes found.")
+		return
+	var combined_bounds: AABB = mesh_bounds[0]
+	for index in range(1, mesh_bounds.size()):
+		combined_bounds = combined_bounds.merge(mesh_bounds[index])
+	var body := StaticBody3D.new()
+	body.name = "TapriCollisionBody"
+	var collision := CollisionShape3D.new()
+	collision.name = "TapriCollisionShape"
+	var shape := BoxShape3D.new()
+	shape.size = combined_bounds.size
+	collision.shape = shape
+	collision.position = combined_bounds.position + combined_bounds.size * 0.5
+	body.add_child(collision)
+	tapri.add_child(body)
+
+func _collect_tapri_mesh_bounds(node: Node, tapri: Node3D, results: Array[AABB]) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var mesh_instance := child as MeshInstance3D
+			var relative_transform: Transform3D = tapri.global_transform.affine_inverse() * mesh_instance.global_transform
+			results.append(mesh_instance.get_aabb() * relative_transform)
+		_collect_tapri_mesh_bounds(child, tapri, results)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
