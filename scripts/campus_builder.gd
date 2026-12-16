@@ -60,66 +60,98 @@ func build() -> void:
 	_build_city_expansion()
 	_build_landscape()
 	_build_fc_roadside_improvements()
+	_build_fc_street_details()
 	_build_traffic_signals()
 	_add_sign("DECCAN EDUCATION SOCIETY", Vector3(0, 4.2, -79), 2.2)
 	_add_sign("FERGUSSON COLLEGE", Vector3(0, 2.8, -53.8), 1.7)
 
 func _build_main_building() -> void:
-	# Full U-shaped Fergusson College main block based on the supplied SketchUp views.
-	# Three collision-enabled stone wings form the complete footprint, not just the centre facade.
-	var stone := _noise_mat(Color(0.39, 0.41, 0.40), 0.94, 0.075)
-	var darker_stone := _noise_mat(Color(0.31, 0.33, 0.33), 0.96, 0.09)
-	var trim := _mat(Color(0.64, 0.64, 0.59), 0.88)
-	var roof := _mat(Color(0.31, 0.20, 0.16), 0.92)
-	var glass := _mat(Color(0.075, 0.13, 0.16), 0.28)
-	var sill := _mat(Color(0.53, 0.54, 0.51), 0.92)
+	# Fergusson College's real FRONT facade faces the south/courtyard side (+Z).
+	# The earlier pass put the ornate facade on the rear (-Z), so the player saw
+	# a plain wall. Keep the established footprint and rebuild the visible face.
+	var stone := _noise_mat(Color(0.36, 0.37, 0.35), 0.96, 0.10)
+	var tower_stone := _noise_mat(Color(0.31, 0.33, 0.32), 0.96, 0.085)
+	var trim := _noise_mat(Color(0.57, 0.56, 0.51), 0.88, 0.12)
+	var pale_trim := _mat(Color(0.68, 0.66, 0.59), 0.88)
+	var roof := _mat(Color(0.30, 0.17, 0.13), 0.91)
+	var glass := _mat(Color(0.045, 0.085, 0.105), 0.24)
 
-	# Long left and right wings plus the rear cross-wing create the recognisable U plan.
+	# Preserve the U-shaped footprint and the existing collision volumes.
 	_add_static_box("MainBuilding_LeftWing", Vector3(-24.0, 5.0, -49.0), Vector3(15.0, 10.0, 48.0), stone)
 	_add_static_box("MainBuilding_RightWing", Vector3(24.0, 5.0, -49.0), Vector3(15.0, 10.0, 48.0), stone)
 	_add_static_box("MainBuilding_RearCrossWing", Vector3(0.0, 5.4, -70.0), Vector3(62.0, 10.8, 15.0), stone)
-	# Raised central entrance tower and projecting stone portal.
-	_add_static_box("MainBuilding_CentralTower", Vector3(0.0, 7.0, -61.5), Vector3(23.0, 14.0, 5.2), darker_stone)
-	_add_static_box("MainBuilding_EntrancePorch", Vector3(0.0, 2.3, -58.35), Vector3(15.5, 4.6, 2.0), stone)
-	_add_static_box("MainBuilding_FrontPlinth", Vector3(0.0, 0.32, -62.35), Vector3(64.0, 0.64, 1.0), darker_stone)
+	_add_static_box("MainBuilding_FrontConnector", Vector3(0.0, 5.0, -27.0), Vector3(33.0, 10.0, 5.6), stone)
+	_add_static_box("MainBuilding_CentralTower", Vector3(0.0, 9.0, -27.0), Vector3(22.5, 18.0, 6.0), tower_stone)
+	_add_static_box("MainBuilding_FrontPlinth", Vector3(0.0, 0.42, -23.85), Vector3(64.0, 0.84, 1.0), tower_stone)
 
-	# Pitched tiled roofs over both wings and the cross-wing.
+	# Deep red-brown tiled roof planes over the side wings and rear cross-wing.
 	for side in [-1.0, 1.0]:
 		var wing_x := side * 24.0
 		_add_roof_panel("MainBuilding_WingRoofA", Vector3(wing_x - 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), 0.22, roof)
 		_add_roof_panel("MainBuilding_WingRoofB", Vector3(wing_x + 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), -0.22, roof)
+		_add_roof_panel("MainBuilding_EndPavilionRoofA", Vector3(wing_x - 1.8, 11.1, -27.0), Vector3(8.0, 0.52, 8.0), 0.20 * side, roof)
+		_add_roof_panel("MainBuilding_EndPavilionRoofB", Vector3(wing_x + 1.8, 11.1, -27.0), Vector3(8.0, 0.52, 8.0), -0.20 * side, roof)
 	_add_roof_panel("MainBuilding_RearRoofA", Vector3(-15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), 0.20, roof)
 	_add_roof_panel("MainBuilding_RearRoofB", Vector3(15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), -0.20, roof)
-	# Gabled central crown, built from two sloped roof planes and stone cornices.
-	_add_roof_panel("MainBuilding_GableLeft", Vector3(-5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), 0.48, roof)
-	_add_roof_panel("MainBuilding_GableRight", Vector3(5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), -0.48, roof)
-	_add_static_box("MainBuilding_Cornice", Vector3(0.0, 12.6, -64.35), Vector3(24.5, 0.55, 1.0), trim)
 
-	# Repeated arched-window rhythm across the main facade.
-	for i in range(9):
-		var x := -27.0 + float(i) * 6.75
-		_add_window(Vector3(x, 4.0, -62.68), glass, trim, 2.0, 2.65)
-		_add_window(Vector3(x, 8.0, -62.68), glass, trim, 1.85, 2.35)
-		_add_static_box("MainBuilding_StonePier", Vector3(x - 3.0, 5.3, -62.8), Vector3(0.34, 10.0, 0.42), sill)
-	# Tall central arched openings, with robust stone piers and a recessed dark interior.
-	for x in [-4.5, 0.0, 4.5]:
-		_add_static_box("MainBuilding_EntryBay", Vector3(x, 2.65, -62.72), Vector3(2.7, 5.3, 0.22), glass)
-		_add_pillar(Vector3(x - 1.62, 2.7, -63.0), trim, 0.25, 5.6)
-		_add_pillar(Vector3(x + 1.62, 2.7, -63.0), trim, 0.25, 5.6)
-	_add_static_box("MainBuilding_EntranceLintel", Vector3(0.0, 5.65, -63.0), Vector3(11.0, 0.42, 0.55), trim)
-	_add_sign("FERGUSSON COLLEGE | MAIN BUILDING", Vector3(0.0, 6.5, -63.2), 0.82)
+	# Raised Gothic central gable, with a stone outline and tiled sloping roof.
+	_add_roof_panel("MainBuilding_CentralGableLeft", Vector3(-5.6, 19.0, -27.0), Vector3(11.8, 0.72, 7.0), 0.52, roof)
+	_add_roof_panel("MainBuilding_CentralGableRight", Vector3(5.6, 19.0, -27.0), Vector3(11.8, 0.72, 7.0), -0.52, roof)
+	_add_static_box("MainBuilding_CentralCornice", Vector3(0.0, 17.9, -23.82), Vector3(23.5, 0.48, 0.55), pale_trim)
+	_add_static_box("MainBuilding_LeftBeltCourse", Vector3(-24.0, 5.75, -24.84), Vector3(15.2, 0.28, 0.38), pale_trim)
+	_add_static_box("MainBuilding_RightBeltCourse", Vector3(24.0, 5.75, -24.84), Vector3(15.2, 0.28, 0.38), pale_trim)
+	_add_static_box("MainBuilding_CentralBeltCourse", Vector3(0.0, 9.1, -23.82), Vector3(22.8, 0.3, 0.42), pale_trim)
 
-	# Courtyard-facing windows on both long wings.
-	for z in [-64.0, -55.0, -46.0, -37.0]:
-		_add_window(Vector3(-16.35, 4.1, z), glass, trim, 2.0, 2.5, -PI * 0.5)
-		_add_window(Vector3(-16.35, 7.8, z), glass, trim, 1.85, 2.25, -PI * 0.5)
-		_add_window(Vector3(16.35, 4.1, z), glass, trim, 2.0, 2.5, PI * 0.5)
-		_add_window(Vector3(16.35, 7.8, z), glass, trim, 1.85, 2.25, PI * 0.5)
+	# Three monumental arched ground-floor entrances.
+	for x in [-4.8, 0.0, 4.8]:
+		_add_arch_window(Vector3(x, 3.05, -23.72), 3.25, 5.5, glass, pale_trim)
+		_add_pillar(Vector3(x - 1.9, 0.0, -23.92), trim, 0.28, 5.8)
+		_add_pillar(Vector3(x + 1.9, 0.0, -23.92), trim, 0.28, 5.8)
 
-	# Stone stair approach faces the campus courtyard; steps stay inside the building footprint.
-	for i in range(5):
-		var step_depth := 1.0 + float(i) * 0.55
-		_add_static_box("MainBuilding_EntranceStep_%02d" % i, Vector3(0.0, 0.16 + float(i) * 0.18, -57.0 + float(i) * 0.82), Vector3(13.0, 0.32 + float(i) * 0.12, step_depth), trim)
+	# Three tall Gothic windows above the entrance, matching the supplied photograph.
+	for x in [-5.2, 0.0, 5.2]:
+		_add_arch_window(Vector3(x, 12.25, -23.72), 3.35, 5.55, glass, pale_trim)
+		_add_static_box("MainBuilding_WindowMullion", Vector3(x, 12.2, -23.56), Vector3(0.12, 4.3, 0.10), trim)
+	_add_front_disc(Vector3(0.0, 16.0, -23.55), 1.12, pale_trim)
+	_add_front_disc(Vector3(0.0, 16.0, -23.38), 0.72, glass)
+
+	# Two projecting side pavilions with repeated arched windows and circular stone rosettes.
+	for x in [-27.3, -21.0, 21.0, 27.3]:
+		_add_arch_window(Vector3(x, 3.2, -24.72), 2.55, 3.55, glass, pale_trim)
+		_add_arch_window(Vector3(x, 7.55, -24.72), 2.45, 3.25, glass, pale_trim)
+	for x in [-24.0, 24.0]:
+		_add_front_disc(Vector3(x, 9.45, -24.45), 0.66, pale_trim)
+		_add_front_disc(Vector3(x, 9.45, -24.28), 0.39, glass)
+
+	# Deep verandah balconies between the central tower and end pavilions.
+	for side in [-1.0, 1.0]:
+		var balcony_x := side * 15.4
+		_add_static_box("MainBuilding_BalconySlab", Vector3(balcony_x, 6.65, -22.95), Vector3(9.2, 0.28, 1.8), pale_trim)
+		_add_static_box("MainBuilding_BalconyFrontRail", Vector3(balcony_x, 7.55, -22.12), Vector3(9.2, 0.12, 0.14), trim)
+		_add_static_box("MainBuilding_BalconyTopRail", Vector3(balcony_x, 8.15, -22.12), Vector3(9.2, 0.12, 0.14), trim)
+		for post in range(13):
+			var px := balcony_x - 4.2 + float(post) * 0.7
+			_add_static_box("MainBuilding_BalconyBaluster", Vector3(px, 7.85, -22.12), Vector3(0.10, 0.55, 0.10), pale_trim)
+		for support_x in [balcony_x - 3.8, balcony_x + 3.8]:
+			_add_pillar(Vector3(support_x, 0.0, -23.15), pale_trim, 0.18, 6.55)
+
+	# Decorative stone corner piers and horizontal masonry courses make the facade read as stone.
+	for x in [-31.2, -16.7, 16.7, 31.2]:
+		_add_static_box("MainBuilding_StoneCornerPier", Vector3(x, 5.2, -24.78), Vector3(0.48, 10.2, 0.48), trim)
+	for y in [1.0, 5.9, 10.5]:
+		_add_static_box("MainBuilding_StoneStringCourse", Vector3(0.0, y, -24.88), Vector3(63.0, 0.16, 0.28), pale_trim)
+
+	_add_static_box("MainBuilding_EntranceNameplate", Vector3(0.0, 6.25, -23.55), Vector3(11.0, 0.72, 0.28), tower_stone)
+	_add_sign("FERGUSSON COLLEGE", Vector3(0.0, 6.25, -23.34), 0.95)
+	_add_sign("DECCAN EDUCATION SOCIETY", Vector3(0.0, 18.6, -23.6), 0.78)
+
+	# Broad stone entrance steps descend toward the courtyard (+Z).
+	for i in range(6):
+		var step_y := 0.12 + float(i) * 0.15
+		var step_z := -18.0 - float(i) * 0.82
+		_add_static_box("MainBuilding_EntranceStep_%02d" % i, Vector3(0.0, step_y, step_z), Vector3(15.0, 0.24 + float(i) * 0.08, 1.05), pale_trim)
+
+
 func _build_library() -> void:
 	var stone := _noise_mat(Color(0.55, 0.52, 0.43), 0.95, 0.08)
 	var roof := _mat(Color(0.31, 0.22, 0.17), 0.95)
@@ -624,6 +656,40 @@ func _build_landscape() -> void:
 		_add_static_box("BenchLeg", Vector3(x + 1.0, 0.28, 18), Vector3(0.18, 0.55, 0.18), bench_mat)
 
 
+func _build_fc_street_details() -> void:
+	# Street-level dressing: proper shop fascia boards, awnings, sale placards,
+	# stock crates, litter bins and streetlights. All props stay on existing sidewalks.
+	var fascia := _mat(Color(0.075, 0.12, 0.15), 0.62)
+	var awning_red := _mat(Color(0.55, 0.10, 0.075), 0.82)
+	var awning_cream := _mat(Color(0.82, 0.74, 0.57), 0.88)
+	var sale_red := _mat(Color(0.72, 0.055, 0.035), 0.72)
+	var metal := _mat(Color(0.20, 0.23, 0.23), 0.72)
+	var wood := _mat(Color(0.36, 0.23, 0.13), 0.92)
+	var shop_names := ["STATIONERY", "ELECTRONICS", "KIRANA", "GENERAL STORE"]
+	for i in range(shop_names.size()):
+		var x := -48.0 + float(i) * 32.0
+		_add_static_box("FCShop_Fascia_%02d" % i, Vector3(x, 5.15, 151.0), Vector3(13.5, 1.0, 0.28), fascia)
+		_add_sign(shop_names[i], Vector3(x, 5.12, 150.78), 0.72)
+		_add_static_box("FCShop_Awning_%02d" % i, Vector3(x, 4.15, 150.0), Vector3(12.5, 0.22, 1.55), awning_red if i % 2 == 0 else awning_cream)
+		_add_static_box("FCShop_AwningEdge_%02d" % i, Vector3(x, 4.02, 149.22), Vector3(12.5, 0.12, 0.14), fascia)
+		# Small stock crates and display cartons beside, not in front of, the doorway.
+		_add_static_box("FCShop_CrateA_%02d" % i, Vector3(x - 8.4, 0.52, 149.0), Vector3(1.1, 1.0, 0.9), wood)
+		_add_static_box("FCShop_CrateB_%02d" % i, Vector3(x - 7.5, 0.38, 149.0), Vector3(0.8, 0.72, 0.8), wood)
+		if i == 1 or i == 3:
+			_add_static_box("FCShop_SaleBoard_%02d" % i, Vector3(x + 8.2, 1.25, 149.2), Vector3(1.15, 2.5, 0.18), sale_red)
+			_add_sign("SALE  •  OFFER", Vector3(x + 8.2, 2.05, 149.0), 0.42)
+
+	# Public litter bins placed at intervals along the existing FC Road footpath.
+	for x in [-88.0, -32.0, 32.0, 88.0]:
+		_add_static_cylinder("FCStreet_Dustbin", Vector3(x, 0.62, 143.8), 0.38, 1.24, metal)
+		_add_static_cylinder("FCStreet_DustbinLid", Vector3(x, 1.28, 143.8), 0.40, 0.12, fascia)
+
+	# Simple modern streetlights with a short arm and downward-facing lamp head.
+	for x in [-105.0, -70.0, -35.0, 35.0, 70.0, 105.0]:
+		_add_static_cylinder("FCStreet_LampPole", Vector3(x, 3.35, 141.8), 0.10, 6.7, metal)
+		_add_static_box("FCStreet_LampArm", Vector3(x + 0.75, 6.45, 141.8), Vector3(1.5, 0.10, 0.10), metal)
+		_add_static_box("FCStreet_LampHead", Vector3(x + 1.38, 6.28, 141.8), Vector3(0.62, 0.18, 0.42), awning_cream)
+
 func _build_fc_roadside_improvements() -> void:
 	var paving := _noise_mat(Color(0.58, 0.57, 0.53), 0.94, 0.10)
 	var kerb := _mat(Color(0.72, 0.70, 0.64), 0.9)
@@ -845,6 +911,58 @@ func _add_tree(position: Vector3, trunk_material: Material, leaf_material: Mater
 		crown.position = position + offsets[i]
 		crown.scale = Vector3(1.0, 0.9, 1.0)
 		add_child(crown)
+func _add_arch_window(center: Vector3, width: float, height: float, glass: Material, trim: Material) -> void:
+	# Rectangular glazed lower section with a segmented semicircular stone arch.
+	var radius := width * 0.5
+	var bottom_y := center.y - height * 0.5
+	var spring_y := center.y + height * 0.5 - radius
+	var rect_height := spring_y - bottom_y
+	var pane := MeshInstance3D.new()
+	var pane_mesh := BoxMesh.new()
+	pane_mesh.size = Vector3(width - 0.28, rect_height - 0.12, 0.08)
+	pane.mesh = pane_mesh
+	pane.material_override = glass
+	pane.position = Vector3(center.x, (bottom_y + spring_y) * 0.5, center.z - 0.07)
+	add_child(pane)
+	for side in [-1.0, 1.0]:
+		var jamb := MeshInstance3D.new()
+		var jamb_mesh := BoxMesh.new()
+		jamb_mesh.size = Vector3(0.24, rect_height + 0.18, 0.22)
+		jamb.mesh = jamb_mesh
+		jamb.material_override = trim
+		jamb.position = Vector3(center.x + side * (radius + 0.02), (bottom_y + spring_y) * 0.5, center.z + 0.03)
+		add_child(jamb)
+	var sill := MeshInstance3D.new()
+	var sill_mesh := BoxMesh.new()
+	sill_mesh.size = Vector3(width + 0.46, 0.20, 0.36)
+	sill.mesh = sill_mesh
+	sill.material_override = trim
+	sill.position = Vector3(center.x, bottom_y - 0.06, center.z + 0.03)
+	add_child(sill)
+	for segment_index in range(9):
+		var angle := PI * float(segment_index) / 8.0
+		var segment := MeshInstance3D.new()
+		var segment_mesh := BoxMesh.new()
+		segment_mesh.size = Vector3((PI * radius / 8.0) * 1.18, 0.24, 0.22)
+		segment.mesh = segment_mesh
+		segment.material_override = trim
+		segment.position = Vector3(center.x + cos(angle) * radius, spring_y + sin(angle) * radius, center.z + 0.03)
+		segment.rotation.z = angle + PI * 0.5
+		add_child(segment)
+
+func _add_front_disc(position: Vector3, radius: float, material: Material) -> void:
+	var disc := MeshInstance3D.new()
+	var disc_mesh := CylinderMesh.new()
+	disc_mesh.top_radius = radius
+	disc_mesh.bottom_radius = radius
+	disc_mesh.height = 0.20
+	disc_mesh.radial_segments = 32
+	disc.mesh = disc_mesh
+	disc.material_override = material
+	disc.position = position
+	disc.rotation.x = PI * 0.5
+	add_child(disc)
+
 func _add_sign(text_value: String, position: Vector3, font_size: float) -> void:
 	var label := Label3D.new()
 	label.text = text_value
