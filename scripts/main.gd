@@ -24,7 +24,7 @@ func _ready() -> void:
 	_add_tapri()
 	_build_player()
 	_build_ui()
-	print("GTA Pune FC Road v1.5 loaded. Walk/Fly controls ready.")
+	print("GTA Pune FC Road v1.6 loaded. Graphics upgrade active; Walk/Fly controls ready.")
 
 func _build_world() -> void:
 	var builder_script = preload("res://scripts/campus_builder.gd")
