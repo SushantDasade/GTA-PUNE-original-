@@ -86,13 +86,13 @@ func _build_main_building() -> void:
 	# Pitched tiled roofs over both wings and the cross-wing.
 	for side in [-1.0, 1.0]:
 		var wing_x := side * 24.0
-		_add_roof_panel("MainBuilding_WingRoofA", Vector3(wing_x - 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), -side * 0.22, roof)
-		_add_roof_panel("MainBuilding_WingRoofB", Vector3(wing_x + 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), side * 0.22, roof)
-	_add_roof_panel("MainBuilding_RearRoofA", Vector3(-15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), -0.20, roof)
-	_add_roof_panel("MainBuilding_RearRoofB", Vector3(15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), 0.20, roof)
+		_add_roof_panel("MainBuilding_WingRoofA", Vector3(wing_x - 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), 0.22, roof)
+		_add_roof_panel("MainBuilding_WingRoofB", Vector3(wing_x + 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), -0.22, roof)
+	_add_roof_panel("MainBuilding_RearRoofA", Vector3(-15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), 0.20, roof)
+	_add_roof_panel("MainBuilding_RearRoofB", Vector3(15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), -0.20, roof)
 	# Gabled central crown, built from two sloped roof planes and stone cornices.
-	_add_roof_panel("MainBuilding_GableLeft", Vector3(-5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), -0.48, roof)
-	_add_roof_panel("MainBuilding_GableRight", Vector3(5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), 0.48, roof)
+	_add_roof_panel("MainBuilding_GableLeft", Vector3(-5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), 0.48, roof)
+	_add_roof_panel("MainBuilding_GableRight", Vector3(5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), -0.48, roof)
 	_add_static_box("MainBuilding_Cornice", Vector3(0.0, 12.6, -64.35), Vector3(24.5, 0.55, 1.0), trim)
 
 	# Repeated arched-window rhythm across the main facade.
