@@ -348,6 +348,8 @@ func _build_city_expansion() -> void:
 	_build_city_roads()
 	_build_city_landmarks()
 	_build_city_shopfronts()
+	_build_fc_road_buildings()
+	_build_metro_access_stairs()
 
 func _build_city_roads() -> void:
 	var asphalt := _mat(Color(0.105, 0.115, 0.12), 0.98)
@@ -439,20 +441,90 @@ func _build_city_shopfronts() -> void:
 	var roof := _mat(Color(0.32, 0.20, 0.16), 0.9)
 	var glass := _mat(Color(0.09, 0.19, 0.22), 0.3)
 	var trim := _mat(Color(0.88, 0.82, 0.68), 0.9)
-	# Small repeated shop blocks create a recognisable high-street rhythm without heavy assets.
-	for i in range(5):
-		var x := -55.0 + float(i) * 24.0
+	# Four clearly labelled FC Road shops, kept on the south-side frontage.
+	var fc_shop_names := ["STATIONERY", "ELECTRONICS", "KIRANA", "GENERAL STORE"]
+	for i in range(fc_shop_names.size()):
+		var x := -48.0 + float(i) * 32.0
 		var wall: Material = wall_a if i % 2 == 0 else wall_b
-		_add_static_box("FCStreet_Shop_%02d" % i, Vector3(x, 3.0, 158), Vector3(17, 6, 12), wall)
-		_add_roof_panel("FCStreet_ShopRoof_%02d" % i, Vector3(x, 6.15, 158), Vector3(17.5, 0.35, 12.5), 0.0, roof)
-		_add_window(Vector3(x, 2.7, 151.7), glass, trim, 7.0, 3.0)
-		_add_sign("SHOP  %02d" % (i + 1), Vector3(x, 5.0, 151.2), 0.72)
+		_add_static_box("FCStreet_Shop_%02d" % i, Vector3(x, 3.0, 158), Vector3(23, 6, 12), wall)
+		_add_roof_panel("FCStreet_ShopRoof_%02d" % i, Vector3(x, 6.15, 158), Vector3(23.5, 0.35, 12.5), 0.0, roof)
+		_add_window(Vector3(x, 2.7, 151.7), glass, trim, 8.0, 3.0)
+		_add_sign(fc_shop_names[i], Vector3(x, 5.0, 151.2), 0.72)
 	for i in range(4):
 		var z := -145.0 + float(i) * 30.0
 		_add_static_box("JMStreet_Shop_%02d" % i, Vector3(235, 3.2, z), Vector3(13, 6.4, 20), wall_b if i % 2 == 0 else wall_a)
 		_add_roof_panel("JMStreet_ShopRoof_%02d" % i, Vector3(235, 6.5, z), Vector3(13.5, 0.4, 20.5), 0.0, roof)
 		_add_window(Vector3(228.2, 2.8, z), glass, trim, 5.0, 3.0)
 		_add_sign("CAFE / SHOP", Vector3(227.8, 5.0, z), 0.62)
+
+func _build_fc_road_buildings() -> void:
+	# Eight collision-enabled street buildings: four on each side of FC Road.
+	# North-side buildings sit beyond the college boundary; south-side buildings
+	# are behind the existing shop/Goodluck frontage. The gate approach stays clear.
+	var wall_a := _mat(Color(0.72, 0.61, 0.47), 0.94)
+	var wall_b := _mat(Color(0.62, 0.68, 0.64), 0.92)
+	var wall_c := _mat(Color(0.78, 0.73, 0.62), 0.94)
+	var roof := _mat(Color(0.31, 0.20, 0.16), 0.92)
+	var glass := _mat(Color(0.09, 0.19, 0.23), 0.32)
+	var trim := _mat(Color(0.88, 0.83, 0.72), 0.9)
+
+	# North side (college side): 2 double-storey, 1 triple-storey, 1 commercial.
+	_build_fc_road_building("FCNorth_Double_01", Vector3(-165, 0, 92), 2, 26.0, 15.0, wall_a, roof, glass, trim, "FC ROAD RESIDENCES")
+	_build_fc_road_building("FCNorth_Triple_01", Vector3(-115, 0, 92), 3, 26.0, 15.0, wall_b, roof, glass, trim, "DECCAN HOUSE")
+	_build_fc_road_building("FCNorth_Commercial_01", Vector3(115, 0, 92), 3, 28.0, 16.0, wall_c, roof, glass, trim, "FC BUSINESS CENTRE", true)
+	_build_fc_road_building("FCNorth_Double_02", Vector3(165, 0, 92), 2, 26.0, 15.0, wall_b, roof, glass, trim, "CITY APARTMENTS")
+
+	# South side: 1 double-storey, 2 triple-storey, 1 commercial.
+	_build_fc_road_building("FCSouth_Triple_01", Vector3(-165, 0, 190), 3, 26.0, 15.0, wall_c, roof, glass, trim, "FC PLAZA")
+	_build_fc_road_building("FCSouth_Commercial_01", Vector3(-115, 0, 190), 3, 28.0, 16.0, wall_a, roof, glass, trim, "DECCAN COMMERCIAL")
+	_build_fc_road_building("FCSouth_Double_01", Vector3(115, 0, 190), 2, 26.0, 15.0, wall_b, roof, glass, trim, "STUDENT RESIDENCY")
+	_build_fc_road_building("FCSouth_Triple_02", Vector3(165, 0, 190), 3, 26.0, 15.0, wall_a, roof, glass, trim, "FC HEIGHTS")
+
+func _build_fc_road_building(node_name: String, centre: Vector3, floors: int, width: float, depth: float, wall: Material, roof: Material, glass: Material, trim: Material, sign_text: String, commercial: bool = false) -> void:
+	var floor_height := 3.25
+	var total_height := float(floors) * floor_height
+	# Main StaticBody is the building's continuous collision volume.
+	_add_static_box(node_name, centre + Vector3(0, total_height * 0.5, 0), Vector3(width, total_height, depth), wall)
+	_add_roof_panel(node_name + "_Roof", centre + Vector3(0, total_height + 0.18, 0), Vector3(width + 0.8, 0.45, depth + 0.8), 0.0, roof)
+
+	# Front facade faces the road. Window frames/panes are visual details;
+	# the solid building body behind them provides reliable player collision.
+	var toward_road := 1.0 if centre.z < 128.0 else -1.0
+	var front_z := centre.z + toward_road * (depth * 0.5 + 0.06)
+	var frame_z := front_z + (0.16 if toward_road > 0.0 else 0.0)
+	for floor_index in range(floors):
+		var window_y := 1.95 + float(floor_index) * floor_height
+		for column in range(3):
+			var window_x := centre.x + (float(column) - 1.0) * width * 0.27
+			_add_window(Vector3(window_x, window_y, frame_z), glass, trim, 2.8, 1.55)
+		if commercial and floor_index == 0:
+			_add_sign("OPEN  |  SHOPS", Vector3(centre.x, 2.85, front_z + toward_road * 0.28), 0.58)
+
+	_add_sign(sign_text, Vector3(centre.x, total_height - 0.55, front_z + toward_road * 0.25), 0.72)
+	_add_sign("%d STOREYS" % floors, Vector3(centre.x, total_height + 0.85, centre.z + toward_road * (depth * 0.5 + 0.4)), 0.42)
+
+func _build_metro_access_stairs() -> void:
+	# Stairs are on the OUTSIDE/east side of JM Road, never on the carriageway.
+	# JM Road occupies approximately x=181..199; every stair tread stays east of x=216.
+	_build_metro_staircase("DeccanGymkhanaMetro", Vector3(190, 0, 112))
+	_build_metro_staircase("ChhatrapatiSambhajiUdyanMetro", Vector3(190, 0, -112))
+
+func _build_metro_staircase(station_name: String, centre: Vector3) -> void:
+	var stair_mat := _mat(Color(0.68, 0.70, 0.69), 0.9)
+	var rail_mat := _mat(Color(0.16, 0.19, 0.20), 0.72)
+	# A short ground landing and twelve progressively taller solid steps.
+	_add_static_box(station_name + "_StairGroundLanding", Vector3(234, 0.16, centre.z), Vector3(5.0, 0.32, 5.2), stair_mat)
+	for i in range(12):
+		var rise := float(i + 1) * 0.66
+		var step_x := 231.0 - float(i) * 1.12
+		_add_static_box(station_name + "_StairStep_%02d" % i, Vector3(step_x, rise * 0.5, centre.z), Vector3(1.16, rise, 4.2), stair_mat)
+	# Top landing touches the platform edge at x=217 and remains clear of JM Road.
+	_add_static_box(station_name + "_StairTopLanding", Vector3(216.0, 8.05, centre.z), Vector3(3.0, 0.3, 5.0), stair_mat)
+	# Side guards at the top and bottom make the access route easy to read.
+	for side in [-1.0, 1.0]:
+		_add_static_box(station_name + "_StairRailBase", Vector3(224.0, 1.05, centre.z + side * 2.25), Vector3(16.0, 0.18, 0.18), rail_mat)
+		_add_static_box(station_name + "_StairRailTop", Vector3(224.0, 7.55, centre.z + side * 2.25), Vector3(16.0, 0.18, 0.18), rail_mat)
+	_add_sign("METRO ENTRY", Vector3(234, 2.2, centre.z - 3.3), 0.55)
 
 func _build_landscape() -> void:
 	var trunk_mat := _mat(Color(0.31, 0.22, 0.13), 1.0)
