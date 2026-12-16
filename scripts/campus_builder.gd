@@ -59,60 +59,67 @@ func build() -> void:
 	_build_campus_additions()
 	_build_city_expansion()
 	_build_landscape()
+	_build_fc_roadside_improvements()
+	_build_traffic_signals()
 	_add_sign("DECCAN EDUCATION SOCIETY", Vector3(0, 4.2, -79), 2.2)
 	_add_sign("FERGUSSON COLLEGE", Vector3(0, 2.8, -53.8), 1.7)
 
 func _build_main_building() -> void:
-	# Build the complete structure, then rotate the whole assembly around its centre.
-	# This keeps every facade detail, sign and collision shape aligned.
-	var first_building_child := get_child_count()
-	var stone := _mat(Color(0.43, 0.45, 0.44), 0.92)
-	var trim := _mat(Color(0.60, 0.61, 0.57), 0.9)
-	var roof := _mat(Color(0.36, 0.20, 0.15), 0.92)
-	var glass := _mat(Color(0.09, 0.16, 0.20), 0.35)
-	# Three solid collision volumes form the main building's two wings and raised centre.
-	_add_static_box("MainBuilding_LeftWing", Vector3(-23, 4.0, -48), Vector3(27, 8.0, 13), stone)
-	_add_static_box("MainBuilding_RightWing", Vector3(23, 4.0, -48), Vector3(27, 8.0, 13), stone)
-	_add_static_box("MainBuilding_CentralBlock", Vector3(0, 5.0, -48), Vector3(20, 10.0, 15), stone)
-	# Central raised facade and gable-like roof silhouette.
-	_add_static_box("CentralRaisedFacade", Vector3(0, 10.0, -55.0), Vector3(18, 2.2, 1.0), trim)
-	_add_static_box("CentralPedimentBase", Vector3(0, 11.5, -55.0), Vector3(16, 0.45, 1.1), trim)
-	_add_roof_panel("CentralRoof_Left", Vector3(-4.0, 12.35, -48), Vector3(9.5, 0.65, 15.5), -0.36, roof)
-	_add_roof_panel("CentralRoof_Right", Vector3(4.0, 12.35, -48), Vector3(9.5, 0.65, 15.5), 0.36, roof)
-	_add_roof_panel("LeftWingRoof", Vector3(-23, 8.65, -48), Vector3(27.5, 0.55, 14.5), 0.0, roof)
-	_add_roof_panel("RightWingRoof", Vector3(23, 8.65, -48), Vector3(27.5, 0.55, 14.5), 0.0, roof)
-	# Decorative front windows, stone pilasters and arched-looking caps.
-	for side in [-1, 1]:
-		for i in range(5):
-			var x: float = float(side) * (10.0 + float(i) * 6.0)
-			_add_window(Vector3(x, 5.1, -54.62), glass, trim, 1.35, 2.25)
-			_add_window(Vector3(x, 8.1, -54.62), glass, trim, 1.2, 1.9)
-		for i in range(4):
-			var x2: float = float(side) * (12.0 + float(i) * 5.4)
-			_add_pillar(Vector3(x2, 4.2, -55.0), trim, 0.22, 7.7)
-	# Upper central arched-window rhythm and three recessed entrance bays.
-	for x in [-4.8, 0.0, 4.8]:
-		_add_window(Vector3(x, 8.3, -55.62), glass, trim, 1.45, 2.35)
-	for x in [-4.2, 0.0, 4.2]:
-		_add_static_box("EntrancePortal", Vector3(x, 1.75, -55.62), Vector3(2.65, 3.5, 0.16), glass)
-		_add_pillar(Vector3(x - 1.45, 1.8, -55.75), trim, 0.18, 3.8)
-		_add_pillar(Vector3(x + 1.45, 1.8, -55.75), trim, 0.18, 3.8)
-	_add_sign("MAIN BUILDING", Vector3(0, 2.5, -55.55), 1.25)
+	# Full U-shaped Fergusson College main block based on the supplied SketchUp views.
+	# Three collision-enabled stone wings form the complete footprint, not just the centre facade.
+	var stone := _noise_mat(Color(0.39, 0.41, 0.40), 0.94, 0.075)
+	var darker_stone := _noise_mat(Color(0.31, 0.33, 0.33), 0.96, 0.09)
+	var trim := _mat(Color(0.64, 0.64, 0.59), 0.88)
+	var roof := _mat(Color(0.31, 0.20, 0.16), 0.92)
+	var glass := _mat(Color(0.075, 0.13, 0.16), 0.28)
+	var sill := _mat(Color(0.53, 0.54, 0.51), 0.92)
 
-	# v1.1.1 correction: turn the Main Building so its principal entrance faces
-	# the campus interior rather than the FC Road side. Rotate only this building;
-	# roads, campus layout, player controls and other structures stay unchanged.
-	var building_parts: Array[Node] = []
-	for child_index in range(first_building_child, get_child_count()):
-		building_parts.append(get_child(child_index))
-	var building_pivot := Node3D.new()
-	building_pivot.name = "MainBuilding_OrientationPivot"
-	building_pivot.position = Vector3(0, 0, -48)
-	add_child(building_pivot)
-	for part in building_parts:
-		part.reparent(building_pivot, true)
-	building_pivot.rotation.y = PI
+	# Long left and right wings plus the rear cross-wing create the recognisable U plan.
+	_add_static_box("MainBuilding_LeftWing", Vector3(-24.0, 5.0, -49.0), Vector3(15.0, 10.0, 48.0), stone)
+	_add_static_box("MainBuilding_RightWing", Vector3(24.0, 5.0, -49.0), Vector3(15.0, 10.0, 48.0), stone)
+	_add_static_box("MainBuilding_RearCrossWing", Vector3(0.0, 5.4, -70.0), Vector3(62.0, 10.8, 15.0), stone)
+	# Raised central entrance tower and projecting stone portal.
+	_add_static_box("MainBuilding_CentralTower", Vector3(0.0, 7.0, -61.5), Vector3(23.0, 14.0, 5.2), darker_stone)
+	_add_static_box("MainBuilding_EntrancePorch", Vector3(0.0, 2.3, -58.35), Vector3(15.5, 4.6, 2.0), stone)
+	_add_static_box("MainBuilding_FrontPlinth", Vector3(0.0, 0.42, -61.95), Vector3(64.0, 0.84, 16.0), darker_stone)
 
+	# Pitched tiled roofs over both wings and the cross-wing.
+	for side in [-1.0, 1.0]:
+		var wing_x := side * 24.0
+		_add_roof_panel("MainBuilding_WingRoofA", Vector3(wing_x - 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), -side * 0.22, roof)
+		_add_roof_panel("MainBuilding_WingRoofB", Vector3(wing_x + 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), side * 0.22, roof)
+	_add_roof_panel("MainBuilding_RearRoofA", Vector3(-15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), -0.20, roof)
+	_add_roof_panel("MainBuilding_RearRoofB", Vector3(15.0, 11.15, -70.0), Vector3(32.0, 0.7, 16.0), 0.20, roof)
+	# Gabled central crown, built from two sloped roof planes and stone cornices.
+	_add_roof_panel("MainBuilding_GableLeft", Vector3(-5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), -0.48, roof)
+	_add_roof_panel("MainBuilding_GableRight", Vector3(5.8, 14.7, -61.6), Vector3(12.0, 0.7, 6.0), 0.48, roof)
+	_add_static_box("MainBuilding_Cornice", Vector3(0.0, 12.6, -64.35), Vector3(24.5, 0.55, 1.0), trim)
+
+	# Repeated arched-window rhythm across the main facade.
+	for i in range(9):
+		var x := -27.0 + float(i) * 6.75
+		_add_window(Vector3(x, 4.0, -62.68), glass, trim, 2.0, 2.65)
+		_add_window(Vector3(x, 8.0, -62.68), glass, trim, 1.85, 2.35)
+		_add_static_box("MainBuilding_StonePier", Vector3(x - 3.0, 5.3, -62.8), Vector3(0.34, 10.0, 0.42), sill)
+	# Tall central arched openings, with robust stone piers and a recessed dark interior.
+	for x in [-4.5, 0.0, 4.5]:
+		_add_static_box("MainBuilding_EntryBay", Vector3(x, 2.65, -62.72), Vector3(2.7, 5.3, 0.22), glass)
+		_add_pillar(Vector3(x - 1.62, 2.7, -63.0), trim, 0.25, 5.6)
+		_add_pillar(Vector3(x + 1.62, 2.7, -63.0), trim, 0.25, 5.6)
+	_add_static_box("MainBuilding_EntranceLintel", Vector3(0.0, 5.65, -63.0), Vector3(11.0, 0.42, 0.55), trim)
+	_add_sign("FERGUSSON COLLEGE | MAIN BUILDING", Vector3(0.0, 6.5, -63.2), 0.82)
+
+	# Courtyard-facing windows on both long wings.
+	for z in [-64.0, -55.0, -46.0, -37.0]:
+		_add_window(Vector3(-16.35, 4.1, z), glass, trim, 2.0, 2.5, -PI * 0.5)
+		_add_window(Vector3(-16.35, 7.8, z), glass, trim, 1.85, 2.25, -PI * 0.5)
+		_add_window(Vector3(16.35, 4.1, z), glass, trim, 2.0, 2.5, PI * 0.5)
+		_add_window(Vector3(16.35, 7.8, z), glass, trim, 1.85, 2.25, PI * 0.5)
+
+	# Stone stair approach faces the campus courtyard; steps stay inside the building footprint.
+	for i in range(5):
+		var step_depth := 1.0 + float(i) * 0.55
+		_add_static_box("MainBuilding_EntranceStep_%02d" % i, Vector3(0.0, 0.16 + float(i) * 0.18, -57.0 + float(i) * 0.82), Vector3(13.0, 0.32 + float(i) * 0.12, step_depth), trim)
 func _build_library() -> void:
 	var stone := _mat(Color(0.55, 0.52, 0.43), 0.95)
 	var roof := _mat(Color(0.31, 0.22, 0.17), 0.95)
@@ -124,32 +131,42 @@ func _build_library() -> void:
 		_add_window(Vector3(-48.0 + float(i) * 5.0, 4.8, 17.2), glass, stone, 1.3, 2.2)
 
 func _build_amphitheatre() -> void:
-	var concrete := _mat(Color(0.54, 0.53, 0.48), 0.95)
-	var stage := _mat(Color(0.42, 0.43, 0.39), 0.95)
-	var roof_mat := _mat(Color(0.48, 0.43, 0.36), 0.92)
+	var concrete := _noise_mat(Color(0.55, 0.54, 0.49), 0.96, 0.08)
+	var seat_mat := _mat(Color(0.66, 0.64, 0.58), 0.9)
+	var stage := _mat(Color(0.28, 0.30, 0.29), 0.88)
+	var roof_mat := _mat(Color(0.42, 0.36, 0.29), 0.94)
 	var centre := Vector3(25, 0, -12)
-	_add_static_cylinder("Amphi_OuterTier", centre + Vector3(0, 0.45, 0), 13.0, 0.9, concrete)
-	_add_static_cylinder("Amphi_MiddleTier", centre + Vector3(0, 0.95, 0), 10.0, 0.9, concrete)
-	_add_static_cylinder("Amphi_InnerTier", centre + Vector3(0, 1.45, 0), 7.0, 0.9, concrete)
-	_add_static_cylinder("Amphi_Stage", centre + Vector3(0, 1.9, 0), 4.2, 0.7, stage)
-	# Closed roof: a shallow dome and a solid circular canopy cover the seating.
+	# Stepped circular seating tiers and a raised central performance platform.
+	_add_static_cylinder("Amphi_OuterTier", centre + Vector3(0, 0.55, 0), 14.0, 1.1, concrete)
+	_add_static_cylinder("Amphi_SecondTier", centre + Vector3(0, 1.25, 0), 11.2, 1.0, seat_mat)
+	_add_static_cylinder("Amphi_ThirdTier", centre + Vector3(0, 1.95, 0), 8.3, 1.0, concrete)
+	_add_static_cylinder("Amphi_InnerTier", centre + Vector3(0, 2.55, 0), 5.6, 0.8, seat_mat)
+	_add_static_cylinder("Amphi_Stage", centre + Vector3(0, 3.05, 0), 4.0, 0.8, stage)
+	_add_static_box("Amphi_StageBackdrop", centre + Vector3(0, 5.3, -3.0), Vector3(9.0, 4.8, 0.6), concrete)
+	# A broad, closed shallow dome canopy with a solid collision-enabled rim.
 	var dome := MeshInstance3D.new()
 	dome.name = "Amphitheatre_ClosedDomeRoof"
 	var dome_mesh := SphereMesh.new()
-	dome_mesh.radius = 12.0
-	dome_mesh.height = 7.0
+	dome_mesh.radius = 14.0
+	dome_mesh.height = 8.0
+	dome_mesh.radial_segments = 32
+	dome_mesh.rings = 16
 	dome.mesh = dome_mesh
 	dome.material_override = roof_mat
-	dome.position = centre + Vector3(0, 9.0, 0)
+	dome.position = centre + Vector3(0, 10.2, 0)
 	dome.scale = Vector3(1.0, 0.42, 1.0)
 	add_child(dome)
-	_add_static_cylinder("Amphitheatre_RoofCanopy", centre + Vector3(0, 8.0, 0), 12.0, 0.65, roof_mat)
-	for i in range(8):
-		var angle := TAU * float(i) / 8.0
-		var pillar_pos := centre + Vector3(cos(angle) * 10.5, 0.0, sin(angle) * 10.5)
-		_add_pillar(pillar_pos, concrete, 0.42, 7.8)
-	_add_sign("N. M. WADIA AMPHITHEATRE", centre + Vector3(0, 3.2, -14), 0.85)
-
+	_add_static_cylinder("Amphitheatre_RoofCanopy", centre + Vector3(0, 8.5, 0), 14.0, 0.7, roof_mat)
+	_add_static_cylinder("Amphitheatre_RoofRim", centre + Vector3(0, 8.0, 0), 14.5, 0.35, concrete)
+	for i in range(12):
+		var angle := TAU * float(i) / 12.0
+		var pillar_pos := centre + Vector3(cos(angle) * 11.7, 0.0, sin(angle) * 11.7)
+		_add_pillar(pillar_pos, concrete, 0.38, 7.8)
+	# A visible central aisle and low side rails make the seating read as an auditorium.
+	_add_static_box("Amphi_CentralAisle", centre + Vector3(0, 0.16, 9.2), Vector3(2.2, 0.32, 9.0), seat_mat)
+	_add_static_box("Amphi_AisleHandrail_Left", centre + Vector3(-1.35, 0.65, 9.2), Vector3(0.12, 1.0, 9.0), concrete)
+	_add_static_box("Amphi_AisleHandrail_Right", centre + Vector3(1.35, 0.65, 9.2), Vector3(0.12, 1.0, 9.0), concrete)
+	_add_sign("N. M. WADIA AMPHITHEATRE", centre + Vector3(0, 4.0, -15.0), 0.9)
 func _build_secondary_blocks() -> void:
 	var cream := _mat(Color(0.66, 0.62, 0.51), 0.95)
 	var trim := _mat(Color(0.76, 0.72, 0.62), 0.95)
@@ -185,8 +202,8 @@ func _build_external_roads() -> void:
 	# Orientation convention: FC Road stays along the SOUTH edge (bottom of top-down map).
 	# Coordinates are an initial visual blockout inferred from the supplied campus plan,
 	# not a surveyed/georeferenced road dataset.
-	var asphalt := _mat(Color(0.105, 0.115, 0.12), 0.98)
-	var sidewalk := _mat(Color(0.57, 0.56, 0.52), 0.96)
+	var asphalt := _noise_mat(Color(0.105, 0.115, 0.12), 0.98, 0.06)
+	var sidewalk := _noise_mat(Color(0.57, 0.56, 0.52), 0.96, 0.09)
 	var line_mat := _mat(Color(0.88, 0.86, 0.76), 0.9)
 	var crossing_mat := _mat(Color(0.92, 0.91, 0.84), 0.88)
 
@@ -344,7 +361,7 @@ func _build_kimaya() -> void:
 	_add_sign("KIMAYA | STUDENT HANGOUT", centre + Vector3(0, 1.7, 15.0), 0.8)
 
 func _build_internal_roads() -> void:
-	var asphalt := _mat(Color(0.16, 0.17, 0.18), 0.98)
+	var asphalt := _noise_mat(Color(0.16, 0.17, 0.18), 0.98, 0.06)
 	var edge := _mat(Color(0.59, 0.58, 0.52), 0.95)
 	# A connected campus loop and short spurs serving the hostels, ground and library.
 	_add_static_box("CampusRoad_SouthSpine", Vector3(0, 0.03, 97), Vector3(204, 0.08, 8), asphalt)
@@ -426,7 +443,9 @@ func _build_city_landmarks() -> void:
 	for x in [-92.0, -72.0]:
 		_add_static_box("KalakarKatta_Bench", Vector3(x, 0.55, 157), Vector3(4.2, 0.18, 0.7), red_roof)
 	_add_sign("KALAKAR KATTA", Vector3(-82, 3.7, 139.0), 1.0)
-	# Bal Gandharva Rang Mandir: civic cultural building on the JM Road side.
+	# Bal Gandharva Rang Mandir: rotate the complete assembly so its shorter frontage
+	# faces the road corridor while the footprint stays clear of JM Road.
+	var bal_first_child := get_child_count()
 	_add_static_box("Landmark_BalGandharva", Vector3(160, 7.0, -72), Vector3(42, 14, 30), pale)
 	_add_static_box("BalGandharva_CentralFacade", Vector3(160, 10.0, -56.5), Vector3(20, 8, 1.2), cream)
 	_add_roof_panel("BalGandharva_Roof", Vector3(160, 14.2, -72), Vector3(44, 0.8, 32), 0.0, red_roof)
@@ -434,6 +453,7 @@ func _build_city_landmarks() -> void:
 	for x in [148.0, 156.0, 164.0, 172.0]:
 		_add_window(Vector3(x, 6.5, -56.0), glass, white, 3.2, 5.0)
 	_add_sign("BAL GANDHARVA RANG MANDIR", Vector3(160, 11.8, -54.8), 0.95)
+	_rotate_recent_children_around(bal_first_child, Vector3(160, 0, -72), PI * 0.5, "BalGandharva_RotationPivot")
 	# Two lightweight elevated metro stations with platforms, roof, pillars and signs.
 	_build_metro_station("DeccanGymkhanaMetro", "DECCAN GYMKHANA METRO", Vector3(190, 0, 112), dark, white, glass)
 	_build_metro_station("ChhatrapatiSambhajiUdyanMetro", "CHHATRAPATI SAMBHAJI UDYAN METRO", Vector3(190, 0, -112), dark, white, glass)
@@ -517,23 +537,27 @@ func _build_fc_road_building(node_name: String, centre: Vector3, floors: int, wi
 	_add_sign("%d STOREYS" % floors, Vector3(centre.x, total_height + 0.85, centre.z + toward_road * (depth * 0.5 + 0.4)), 0.42)
 
 func _build_metro_access_stairs() -> void:
-	# Stairs are on the OUTSIDE/east side of JM Road, never on the carriageway.
-	# JM Road occupies approximately x=181..199; every stair tread stays east of x=216.
-	_build_metro_staircase("DeccanGymkhanaMetro", Vector3(190, 0, 112))
-	_build_metro_staircase("ChhatrapatiSambhajiUdyanMetro", Vector3(190, 0, -112))
+	# Each station gets access on both sides of JM Road. All stair footprints remain
+	# outside the 18 m carriageway (JM Road x=181..199).
+	for station in ["DeccanGymkhanaMetro", "ChhatrapatiSambhajiUdyanMetro"]:
+		var z := 112.0 if station == "DeccanGymkhanaMetro" else -112.0
+		_build_metro_staircase(station, Vector3(190, 0, z), 1.0)
+		_build_metro_staircase(station, Vector3(190, 0, z), -1.0)
 
-func _build_metro_staircase(station_name: String, centre: Vector3) -> void:
+func _build_metro_staircase(station_name: String, centre: Vector3, direction: float) -> void:
 	var stair_mat := _mat(Color(0.68, 0.70, 0.69), 0.9)
-	var rail_mat := _mat(Color(0.16, 0.19, 0.20), 0.72)
-	# A short ground landing, visible treads, and one continuous walkable ramp.
-	# The ramp collider lets CharacterBody3D climb the stairs instead of hitting
-	# twelve vertical risers. All stair geometry remains east of the JM Road.
-	_add_static_box(station_name + "_StairGroundLanding", Vector3(234, 0.16, centre.z), Vector3(5.0, 0.32, 5.2), stair_mat)
+	var rail_mat := _mat(Color(0.13, 0.16, 0.17), 0.68)
+	var low_x := 234.0 if direction > 0.0 else 146.0
+	var high_x := 216.0 if direction > 0.0 else 164.0
+	var middle_x := (low_x + high_x) * 0.5
+	var slope_angle := deg_to_rad(-29.5 if direction > 0.0 else 29.5)
+	var side_name := "East" if direction > 0.0 else "West"
 
+	_add_static_box(station_name + "_" + side_name + "_StairGroundLanding", Vector3(low_x, 0.16, centre.z), Vector3(5.0, 0.32, 5.2), stair_mat)
 	var ramp_body := StaticBody3D.new()
-	ramp_body.name = station_name + "_WalkableStairRamp"
-	ramp_body.position = Vector3(224.5, 3.96, centre.z)
-	ramp_body.rotation.z = deg_to_rad(150.5)
+	ramp_body.name = station_name + "_" + side_name + "_WalkableStairRamp"
+	ramp_body.position = Vector3(middle_x, 3.96, centre.z)
+	ramp_body.rotation.z = slope_angle
 	var ramp_mesh_instance := MeshInstance3D.new()
 	var ramp_mesh := BoxMesh.new()
 	ramp_mesh.size = Vector3(16.1, 0.28, 4.2)
@@ -549,23 +573,42 @@ func _build_metro_staircase(station_name: String, centre: Vector3) -> void:
 
 	for i in range(12):
 		var rise := float(i + 1) * 0.66
-		var step_x := 231.0 - float(i) * 1.12
-		var step_visual := MeshInstance3D.new()
-		step_visual.name = station_name + "_StairTread_%02d" % i
+		var step_x := 231.0 - float(i) * 1.12 if direction > 0.0 else 149.0 + float(i) * 1.12
+		var tread := MeshInstance3D.new()
+		tread.name = station_name + "_" + side_name + "_StairTread_%02d" % i
 		var tread_mesh := BoxMesh.new()
 		tread_mesh.size = Vector3(1.16, rise, 4.2)
-		step_visual.mesh = tread_mesh
-		step_visual.material_override = stair_mat
-		step_visual.position = Vector3(step_x, rise * 0.5, centre.z)
-		add_child(step_visual)
-	# Top landing touches the platform edge at x=217 and remains clear of JM Road.
-	_add_static_box(station_name + "_StairTopLanding", Vector3(216.0, 8.05, centre.z), Vector3(3.0, 0.3, 5.0), stair_mat)
-	# Side guards at the top and bottom make the access route easy to read.
-	for side in [-1.0, 1.0]:
-		_add_static_box(station_name + "_StairRailBase", Vector3(224.0, 1.05, centre.z + side * 2.25), Vector3(16.0, 0.18, 0.18), rail_mat)
-		_add_static_box(station_name + "_StairRailTop", Vector3(224.0, 7.55, centre.z + side * 2.25), Vector3(16.0, 0.18, 0.18), rail_mat)
-	_add_sign("METRO ENTRY", Vector3(234, 2.2, centre.z - 3.3), 0.55)
+		tread.mesh = tread_mesh
+		tread.material_override = stair_mat
+		tread.position = Vector3(step_x, rise * 0.5, centre.z)
+		add_child(tread)
 
+	_add_static_box(station_name + "_" + side_name + "_StairTopLanding", Vector3(high_x, 8.05, centre.z), Vector3(3.0, 0.3, 5.0), stair_mat)
+
+	# Seven support posts and two continuous inclined handrails on the stair edges.
+	for side in [-1.0, 1.0]:
+		for post_index in range(7):
+			var t := float(post_index) / 6.0
+			var post_x := lerpf(low_x, high_x, t)
+			var post_y := lerpf(1.0, 7.8, t)
+			_add_static_cylinder(station_name + "_" + side_name + "_HandrailPost", Vector3(post_x, post_y, centre.z + side * 2.28), 0.075, 1.05, rail_mat)
+		var rail_body := StaticBody3D.new()
+		rail_body.name = station_name + "_" + side_name + "_Handrail"
+		rail_body.position = Vector3(middle_x, 4.9, centre.z + side * 2.28)
+		rail_body.rotation.z = slope_angle
+		var rail_mesh_instance := MeshInstance3D.new()
+		var rail_mesh := BoxMesh.new()
+		rail_mesh.size = Vector3(17.0, 0.18, 0.18)
+		rail_mesh_instance.mesh = rail_mesh
+		rail_mesh_instance.material_override = rail_mat
+		rail_body.add_child(rail_mesh_instance)
+		var rail_collision := CollisionShape3D.new()
+		var rail_shape := BoxShape3D.new()
+		rail_shape.size = rail_mesh.size
+		rail_collision.shape = rail_shape
+		rail_body.add_child(rail_collision)
+		add_child(rail_body)
+	_add_sign("METRO ENTRY", Vector3(low_x, 2.2, centre.z - 3.3), 0.55)
 func _build_landscape() -> void:
 	var trunk_mat := _mat(Color(0.31, 0.22, 0.13), 1.0)
 	var leaf_mat := _mat(Color(0.16, 0.34, 0.18), 1.0)
@@ -580,6 +623,79 @@ func _build_landscape() -> void:
 		_add_static_box("BenchLeg", Vector3(x - 1.0, 0.28, 18), Vector3(0.18, 0.55, 0.18), bench_mat)
 		_add_static_box("BenchLeg", Vector3(x + 1.0, 0.28, 18), Vector3(0.18, 0.55, 0.18), bench_mat)
 
+
+func _build_fc_roadside_improvements() -> void:
+	var paving := _noise_mat(Color(0.58, 0.57, 0.53), 0.94, 0.10)
+	var kerb := _mat(Color(0.72, 0.70, 0.64), 0.9)
+	# Existing north-side pavement remains in place. Add the missing south-side
+	# FC Road footpath in two runs, leaving the main-gate connector completely open.
+	_add_static_box("Footpath_FC_South_West", Vector3(-133.0, 0.095, 116.7), Vector3(254.0, 0.14, 2.8), paving)
+	_add_static_box("Footpath_FC_South_East", Vector3(133.0, 0.095, 116.7), Vector3(254.0, 0.14, 2.8), paving)
+	_add_static_box("Footpath_FC_South_Kerb_West", Vector3(-133.0, 0.13, 118.15), Vector3(254.0, 0.24, 0.22), kerb)
+	_add_static_box("Footpath_FC_South_Kerb_East", Vector3(133.0, 0.13, 118.15), Vector3(254.0, 0.24, 0.22), kerb)
+	_add_static_box("Footpath_FC_North_Kerb", Vector3(0.0, 0.13, 137.8), Vector3(520.0, 0.24, 0.22), kerb)
+
+func _build_traffic_signals() -> void:
+	# Static, non-functional traffic signal props at the existing road junctions.
+	var junctions := [
+		Vector3(204.0, 0.0, -143.0),
+		Vector3(-204.0, 0.0, -191.0),
+		Vector3(204.0, 0.0, -191.0),
+		Vector3(-204.0, 0.0, -143.0),
+		Vector3(204.0, 0.0, 142.0),
+		Vector3(-204.0, 0.0, 142.0),
+		Vector3(204.0, 0.0, 239.0),
+		Vector3(-204.0, 0.0, 239.0)
+	]
+	for i in range(junctions.size()):
+		_add_dummy_signal_pole("TrafficSignal_%02d" % i, junctions[i])
+
+func _add_dummy_signal_pole(node_name: String, base: Vector3) -> void:
+	var pole_mat := _mat(Color(0.20, 0.22, 0.23), 0.72)
+	var housing_mat := _mat(Color(0.075, 0.085, 0.09), 0.62)
+	_add_static_cylinder(node_name + "_Pole", base + Vector3(0.0, 2.45, 0.0), 0.12, 4.9, pole_mat)
+	_add_static_box(node_name + "_Housing", base + Vector3(0.0, 4.65, 0.0), Vector3(0.62, 1.65, 0.48), housing_mat)
+	var lamp_colors := [Color(0.78, 0.10, 0.08), Color(0.88, 0.57, 0.08), Color(0.10, 0.58, 0.20)]
+	for i in range(lamp_colors.size()):
+		var lamp := MeshInstance3D.new()
+		lamp.name = node_name + "_DummyLamp_%d" % i
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.17
+		sphere.height = 0.34
+		lamp.mesh = sphere
+		var lamp_mat := StandardMaterial3D.new()
+		lamp_mat.albedo_color = lamp_colors[i]
+		lamp_mat.roughness = 0.38
+		lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lamp.material_override = lamp_mat
+		lamp.position = base + Vector3(0.0, 5.15 - float(i) * 0.5, -0.255)
+		add_child(lamp)
+
+func _rotate_recent_children_around(first_child_index: int, pivot_position: Vector3, angle: float, pivot_name: String) -> void:
+	var parts: Array[Node] = []
+	for child_index in range(first_child_index, get_child_count()):
+		parts.append(get_child(child_index))
+	var pivot := Node3D.new()
+	pivot.name = pivot_name
+	pivot.position = pivot_position
+	add_child(pivot)
+	for part in parts:
+		part.reparent(pivot, true)
+	pivot.rotation.y = angle
+
+func _noise_mat(color: Color, roughness: float = 0.9, frequency: float = 0.06) -> StandardMaterial3D:
+	var material := _mat(color, roughness)
+	var noise := FastNoiseLite.new()
+	noise.frequency = frequency
+	noise.fractal_octaves = 3
+	var texture := NoiseTexture2D.new()
+	texture.width = 128
+	texture.height = 128
+	texture.seamless = true
+	texture.noise = noise
+	material.albedo_texture = texture
+	material.uv1_scale = Vector3(5.0, 5.0, 5.0)
+	return material
 
 func _mat(color: Color, roughness: float = 0.85) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -675,53 +791,57 @@ func _add_pillar(position: Vector3, material: Material, radius: float, height: f
 func _add_tree(position: Vector3, trunk_material: Material, leaf_material: Material) -> void:
 	var trunk := StaticBody3D.new()
 	trunk.name = "TreeTrunk"
-	trunk.position = position + Vector3(0.0, 2.0, 0.0)
+	trunk.position = position + Vector3(0.0, 2.2, 0.0)
 	var trunk_mesh := MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.32
-	cylinder.bottom_radius = 0.42
-	cylinder.height = 4.0
+	cylinder.top_radius = 0.24
+	cylinder.bottom_radius = 0.43
+	cylinder.height = 4.4
+	cylinder.radial_segments = 12
 	trunk_mesh.mesh = cylinder
 	trunk_mesh.material_override = trunk_material
 	trunk.add_child(trunk_mesh)
 	var collision := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
-	shape.radius = 0.42
-	shape.height = 4.0
+	shape.radius = 0.43
+	shape.height = 4.4
 	collision.shape = shape
 	trunk.add_child(collision)
 	add_child(trunk)
-	var crown := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 3.0
-	sphere.height = 5.8
-	sphere.radial_segments = 16
-	sphere.rings = 8
-	crown.mesh = sphere
-	crown.material_override = leaf_material
-	crown.position = position + Vector3(0.0, 5.3, 0.0)
-	add_child(crown)
 
-	# Overlapping low-poly leaf masses give each canopy a fuller silhouette.
-	var cluster_offsets := [
-		Vector3(-1.55, 0.45, 0.15),
-		Vector3(1.45, 0.35, -0.35),
-		Vector3(0.15, 1.25, 1.35)
+	# Three branches support a clustered canopy instead of one oversized sphere.
+	for branch_side in [-1.0, 1.0]:
+		var branch := MeshInstance3D.new()
+		var branch_mesh := CylinderMesh.new()
+		branch_mesh.top_radius = 0.11
+		branch_mesh.bottom_radius = 0.19
+		branch_mesh.height = 2.5
+		branch.mesh = branch_mesh
+		branch.material_override = trunk_material
+		branch.position = position + Vector3(branch_side * 0.85, 4.15, 0.0)
+		branch.rotation.z = -branch_side * 0.55
+		add_child(branch)
+
+	var offsets := [
+		Vector3(0.0, 5.8, 0.0),
+		Vector3(-1.75, 5.5, 0.25),
+		Vector3(1.65, 5.45, -0.35),
+		Vector3(0.1, 6.75, 1.25),
+		Vector3(-0.35, 6.25, -1.35)
 	]
-	for cluster_index in range(cluster_offsets.size()):
-		var cluster := MeshInstance3D.new()
-		cluster.name = "TreeCanopyCluster_%02d" % cluster_index
-		var cluster_mesh := SphereMesh.new()
-		cluster_mesh.radius = 2.05
-		cluster_mesh.height = 4.0
-		cluster_mesh.radial_segments = 12
-		cluster_mesh.rings = 6
-		cluster.mesh = cluster_mesh
-		cluster.material_override = leaf_material
-		cluster.position = position + Vector3(0.0, 5.3, 0.0) + cluster_offsets[cluster_index]
-		cluster.scale = Vector3(1.0, 0.88, 1.0)
-		add_child(cluster)
-
+	for i in range(offsets.size()):
+		var crown := MeshInstance3D.new()
+		crown.name = "TreeCanopyCluster_%02d" % i
+		var sphere := SphereMesh.new()
+		sphere.radius = 2.2 if i == 0 else 1.75
+		sphere.height = 4.0 if i == 0 else 3.3
+		sphere.radial_segments = 12
+		sphere.rings = 7
+		crown.mesh = sphere
+		crown.material_override = leaf_material
+		crown.position = position + offsets[i]
+		crown.scale = Vector3(1.0, 0.9, 1.0)
+		add_child(crown)
 func _add_sign(text_value: String, position: Vector3, font_size: float) -> void:
 	var label := Label3D.new()
 	label.text = text_value
