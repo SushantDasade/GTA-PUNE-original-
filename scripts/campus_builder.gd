@@ -81,7 +81,7 @@ func _build_main_building() -> void:
 	# Raised central entrance tower and projecting stone portal.
 	_add_static_box("MainBuilding_CentralTower", Vector3(0.0, 7.0, -61.5), Vector3(23.0, 14.0, 5.2), darker_stone)
 	_add_static_box("MainBuilding_EntrancePorch", Vector3(0.0, 2.3, -58.35), Vector3(15.5, 4.6, 2.0), stone)
-	_add_static_box("MainBuilding_FrontPlinth", Vector3(0.0, 0.42, -61.95), Vector3(64.0, 0.84, 16.0), darker_stone)
+	_add_static_box("MainBuilding_FrontPlinth", Vector3(0.0, 0.32, -62.35), Vector3(64.0, 0.64, 1.0), darker_stone)
 
 	# Pitched tiled roofs over both wings and the cross-wing.
 	for side in [-1.0, 1.0]:
