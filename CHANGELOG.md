@@ -1,3 +1,15 @@
+# Changelog
+
+## v1.7 – Landmark, architecture and streetscape upgrade
+- Rotated Bal Gandharva Rang Mandir's complete model assembly to keep the existing JM Road carriageway clear.
+- Turned the FC Road tapari serving side toward the road and generated collision from its imported mesh surfaces.
+- Added a second metro staircase on the opposite side of each station, with walkable ramp collision, visible treads, support posts and sloped handrails; both sides stay outside the JM Road carriageway.
+- Rebuilt the Fergusson College Main Building as a complete U-shaped, collision-enabled stone structure based on the supplied SketchUp views, with full wings, a raised central entrance, repeated windows and pitched roofs.
+- Improved the closed-roof amphitheatre with tiered seating, stage detailing, roof rim and support columns.
+- Added noise-textured asphalt, paving and stone materials, fuller low-poly tree canopies, a south-side FC Road footpath and kerbs.
+- Added static, non-functional traffic signal props at existing junctions.
+- Preserved the current map, road network, building coordinates outside the requested fixes, player controls and mobile renderer.
+
 ## v1.3 + v1.4 – Combined Pune city expansion
 - Expanded terrain and extended the FC Road corridor while preserving its south/bottom orientation.
 - Added a connected urban road grid representing JM Road, SB Road, Ghole Road, cross-city connectors and a route toward Pune peth areas.
