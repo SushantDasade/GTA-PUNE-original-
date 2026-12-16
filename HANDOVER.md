@@ -1,31 +1,31 @@
-# Handover – GTA Pune FC Road v1.7
+# Handover – GTA Pune FC Road v1.8
 
 ## Current checkpoint
-- Base: v1.6 graphics foundation.
-- Branch: v1.7-visual-upgrade.
-- Target engine: Godot 4.7.2.
-- The current road and map layout is preserved; no new roads are added.
+- Base: v1.7-visual-upgrade.
+- Branch: v1.8-realistic-campus.
+- Target engine: Godot 4.7.2, mobile renderer.
+- Map and road layout are frozen; this pass does not expand roads or move landmarks.
 
-## v1.7 changes
-- Bal Gandharva rotated as a complete assembly to clear the JM Road corridor.
-- Tapari serving side now faces FC Road; imported mesh collision is generated at runtime.
-- Both metro stations have stair access on both sides, with ramp collision, treads, posts and sloped handrails outside the JM Road carriageway.
-- Main Building rebuilt as a complete U-shaped stone building using the supplied SketchUp references.
-- Amphitheatre detailing improved while retaining its closed roof.
-- Noise-textured roads/paving/stone, fuller trees, south-side FC Road footpath and kerbs.
-- Dummy traffic signals added at existing junctions.
+## v1.8 changes
+- Corrected the Main Building orientation: the ornate entrance facade now faces the south/courtyard approach (+Z), where the player approaches from FC Road.
+- Preserved the U-shaped building footprint and primary collision bodies.
+- Added three prominent arched entrance bays, three upper Gothic arched windows, circular stone windows, side-wing arched windows, balcony slabs/rails, stone courses, and richer stone materials.
+- Kept the red-brown pitched roof treatment and added side-pavilion roof details.
+- Added FC Road shop fascia/name boards, awnings, sale placards, stock crates, dustbins and streetlights along the existing frontage.
+- No new roads or map expansion.
+
+## Remaining placement decision
+- The requested wada-pav cart is not yet placed because the current source does not define a second college gate. Confirm the second gate's location (a screenshot with the spot marked or approximate in-game coordinates) before placing the cart.
 
 ## Test in Godot 4.7.2
-1. Download the ZIP for branch v1.7-visual-upgrade.
+1. Download the ZIP for branch v1.8-realistic-campus.
 2. Extract it and open the root-level project.godot.
-3. Wait for imported assets and NoiseTexture2D resources to finish loading, then run the project.
-4. Inspect Bal Gandharva from Fly mode and confirm JM Road is clear.
-5. Confirm the tapari serving side faces FC Road.
-6. Walk up and down both sides of both metro stations; verify the ramp collision and handrails.
-7. Inspect the full Main Building and amphitheatre from multiple angles.
-8. Walk along FC Road and check the new footpath and dummy signal poles.
-9. Check performance on the Android device.
+3. Wait for imports and NoiseTexture2D resources to finish loading, then run the project.
+4. Approach the Main Building from the south/courtyard side. Confirm the Gothic front facade, not the plain rear wall, faces the player.
+5. Inspect the facade from close range and from both diagonal angles; check that arches, windows, balconies and roof do not float or clip.
+6. Walk along the existing FC Road shop frontage; check name boards, awnings, sale signs, crates, bins and streetlights.
+7. Verify building/prop collisions and check Android frame rate.
 
 ## Verification status
-- Source updates are committed to this branch.
-- Godot editor/runtime and Android device testing have not been run in this environment; the project still needs your import and play test.
+- GitHub source changes are committed.
+- Godot editor parse/import, runtime, collision and Android device tests have not been run in this environment. Treat this as a test build until verified on your phone.
