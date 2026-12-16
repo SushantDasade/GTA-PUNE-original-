@@ -1,12 +1,11 @@
 # Project status
 
-- Project: GTA Pune – FC Road v1.5
+- Project: GTA Pune – FC Road v1.6
 - Engine target: Godot 4.7.2
 - Renderer: Mobile
-- Base: Fergusson College campus prototype with v1.3 + v1.4 city roads and landmarks.
-- FC Road: remains along the south/bottom edge of the development map.
-- v1.5: 3 double-storey buildings, 3 triple-storey buildings, 2 commercial buildings and 4 named shops added along FC Road.
-- Metro: both elevated station blockouts now have stair access, visible treads, collision-enabled landings and a continuous walkable ramp collider.
-- Collision: building bodies and stair/ramp structures include collision.
-- Controls preserved: virtual joystick, right-side look drag, Walk/Fly modes.
-- GitHub source committed. Godot 4.7.2 import/runtime and Android device testing are still pending.
+- Visual direction: GTA San Andreas-inspired hybrid realism.
+- Performance target: balanced graphics and smooth Android FPS.
+- Map: frozen for this milestone. No roads, landmarks, building locations, player spawn or control layout changed in v1.6.
+- Graphics pass: refined sky and ambient light, filmic colour grading, subtle distance fog, tuned directional shadows and fuller low-cost tree canopies.
+- Collision: existing building, road, campus, metro and stair/ramp collision systems preserved.
+- GitHub source committed; Godot import/runtime and Android performance testing remain pending.
