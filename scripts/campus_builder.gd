@@ -39,7 +39,7 @@ func build() -> void:
 	sun.shadow_normal_bias = 1.35
 	add_child(sun)
 
-	var grass := _mat(Color(0.27, 0.39, 0.23), 1.0)
+	var grass := _noise_mat(Color(0.27, 0.39, 0.23), 1.0, 0.035)
 	# Expanded base terrain leaves room for the first surrounding-road blockout.
 	_add_static_box("CampusGround", Vector3(0, -0.18, 0), Vector3(760, 0.35, 620), grass)
 	var path_mat := _mat(Color(0.63, 0.60, 0.52), 0.95)
@@ -121,7 +121,7 @@ func _build_main_building() -> void:
 		var step_depth := 1.0 + float(i) * 0.55
 		_add_static_box("MainBuilding_EntranceStep_%02d" % i, Vector3(0.0, 0.16 + float(i) * 0.18, -57.0 + float(i) * 0.82), Vector3(13.0, 0.32 + float(i) * 0.12, step_depth), trim)
 func _build_library() -> void:
-	var stone := _mat(Color(0.55, 0.52, 0.43), 0.95)
+	var stone := _noise_mat(Color(0.55, 0.52, 0.43), 0.95, 0.08)
 	var roof := _mat(Color(0.31, 0.22, 0.17), 0.95)
 	_add_static_box("BaiJerbaiWadiaLibrary", Vector3(-38, 4.0, 27), Vector3(27, 8.0, 19), stone)
 	_add_roof_panel("LibraryRoofA", Vector3(-38, 8.25, 27), Vector3(28, 0.65, 20), 0.0, roof)
@@ -168,7 +168,7 @@ func _build_amphitheatre() -> void:
 	_add_static_box("Amphi_AisleHandrail_Right", centre + Vector3(1.35, 0.65, 9.2), Vector3(0.12, 1.0, 9.0), concrete)
 	_add_sign("N. M. WADIA AMPHITHEATRE", centre + Vector3(0, 4.0, -15.0), 0.9)
 func _build_secondary_blocks() -> void:
-	var cream := _mat(Color(0.66, 0.62, 0.51), 0.95)
+	var cream := _noise_mat(Color(0.66, 0.62, 0.51), 0.95, 0.08)
 	var trim := _mat(Color(0.76, 0.72, 0.62), 0.95)
 	var roof := _mat(Color(0.34, 0.23, 0.17), 0.95)
 	var glass := _mat(Color(0.12, 0.19, 0.22), 0.35)
@@ -183,7 +183,7 @@ func _build_departmental_block(node_name: String, x: float, wall: Material, roof
 	_add_sign("DEPARTMENTAL BUILDING", Vector3(x, 3.0, -95.3), 0.85)
 
 func _build_gate_and_boundary() -> void:
-	var wall := _mat(Color(0.55, 0.55, 0.49), 0.95)
+	var wall := _noise_mat(Color(0.55, 0.55, 0.49), 0.95, 0.10)
 	var gate := _mat(Color(0.12, 0.17, 0.18), 0.6)
 	# Low perimeter walls leave a wide main entrance opening at the south edge.
 	_add_static_box("Boundary_West", Vector3(-113, 1.0, 0), Vector3(1.2, 2, 205), wall)
@@ -273,7 +273,7 @@ func _build_garden() -> void:
 	_add_sign("GARDEN", Vector3(-39, 1.2, -13), 1.1)
 
 func _build_canteen() -> void:
-	var wall := _mat(Color(0.69, 0.62, 0.49), 0.95)
+	var wall := _noise_mat(Color(0.69, 0.62, 0.49), 0.95, 0.08)
 	var roof := _mat(Color(0.36, 0.22, 0.16), 0.9)
 	var glass := _mat(Color(0.10, 0.19, 0.21), 0.35)
 	var trim := _mat(Color(0.83, 0.77, 0.63), 0.9)
@@ -285,7 +285,7 @@ func _build_canteen() -> void:
 	_add_sign("COLLEGE CANTEEN", Vector3(16, 2.5, 18.4), 0.9)
 
 func _build_hostels() -> void:
-	var wall := _mat(Color(0.66, 0.60, 0.49), 0.95)
+	var wall := _noise_mat(Color(0.66, 0.60, 0.49), 0.95, 0.08)
 	var roof := _mat(Color(0.34, 0.21, 0.16), 0.92)
 	var glass := _mat(Color(0.10, 0.17, 0.20), 0.35)
 	var trim := _mat(Color(0.79, 0.74, 0.64), 0.9)
@@ -422,8 +422,8 @@ func _build_city_roads() -> void:
 	_add_sign("F.C. ROAD", Vector3(-25, 5.0, 128), 1.35)
 
 func _build_city_landmarks() -> void:
-	var cream := _mat(Color(0.77, 0.69, 0.53), 0.92)
-	var pale := _mat(Color(0.83, 0.79, 0.68), 0.92)
+	var cream := _noise_mat(Color(0.77, 0.69, 0.53), 0.92, 0.08)
+	var pale := _noise_mat(Color(0.83, 0.79, 0.68), 0.92, 0.08)
 	var red_roof := _mat(Color(0.36, 0.20, 0.15), 0.9)
 	var dark := _mat(Color(0.12, 0.16, 0.17), 0.45)
 	var glass := _mat(Color(0.10, 0.22, 0.25), 0.28)
@@ -469,8 +469,8 @@ func _build_metro_station(station_name: String, display_name: String, centre: Ve
 	_add_sign(display_name, centre + Vector3(0, 12.0, -5.3), 0.82)
 
 func _build_city_shopfronts() -> void:
-	var wall_a := _mat(Color(0.72, 0.62, 0.48), 0.92)
-	var wall_b := _mat(Color(0.62, 0.68, 0.65), 0.9)
+	var wall_a := _noise_mat(Color(0.72, 0.62, 0.48), 0.92, 0.08)
+	var wall_b := _noise_mat(Color(0.62, 0.68, 0.65), 0.9, 0.08)
 	var roof := _mat(Color(0.32, 0.20, 0.16), 0.9)
 	var glass := _mat(Color(0.09, 0.19, 0.22), 0.3)
 	var trim := _mat(Color(0.88, 0.82, 0.68), 0.9)
@@ -494,9 +494,9 @@ func _build_fc_road_buildings() -> void:
 	# Eight collision-enabled street buildings: four on each side of FC Road.
 	# North-side buildings sit beyond the college boundary; south-side buildings
 	# are behind the existing shop/Goodluck frontage. The gate approach stays clear.
-	var wall_a := _mat(Color(0.72, 0.61, 0.47), 0.94)
-	var wall_b := _mat(Color(0.62, 0.68, 0.64), 0.92)
-	var wall_c := _mat(Color(0.78, 0.73, 0.62), 0.94)
+	var wall_a := _noise_mat(Color(0.72, 0.61, 0.47), 0.94, 0.08)
+	var wall_b := _noise_mat(Color(0.62, 0.68, 0.64), 0.92, 0.08)
+	var wall_c := _noise_mat(Color(0.78, 0.73, 0.62), 0.94, 0.08)
 	var roof := _mat(Color(0.31, 0.20, 0.16), 0.92)
 	var glass := _mat(Color(0.09, 0.19, 0.23), 0.32)
 	var trim := _mat(Color(0.88, 0.83, 0.72), 0.9)
