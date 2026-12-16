@@ -512,12 +512,39 @@ func _build_metro_access_stairs() -> void:
 func _build_metro_staircase(station_name: String, centre: Vector3) -> void:
 	var stair_mat := _mat(Color(0.68, 0.70, 0.69), 0.9)
 	var rail_mat := _mat(Color(0.16, 0.19, 0.20), 0.72)
-	# A short ground landing and twelve progressively taller solid steps.
+	# A short ground landing, visible treads, and one continuous walkable ramp.
+	# The ramp collider lets CharacterBody3D climb the stairs instead of hitting
+	# twelve vertical risers. All stair geometry remains east of the JM Road.
 	_add_static_box(station_name + "_StairGroundLanding", Vector3(234, 0.16, centre.z), Vector3(5.0, 0.32, 5.2), stair_mat)
+
+	var ramp_body := StaticBody3D.new()
+	ramp_body.name = station_name + "_WalkableStairRamp"
+	ramp_body.position = Vector3(224.5, 3.96, centre.z)
+	ramp_body.rotation.z = deg_to_rad(150.5)
+	var ramp_mesh_instance := MeshInstance3D.new()
+	var ramp_mesh := BoxMesh.new()
+	ramp_mesh.size = Vector3(16.1, 0.28, 4.2)
+	ramp_mesh_instance.mesh = ramp_mesh
+	ramp_mesh_instance.material_override = stair_mat
+	ramp_body.add_child(ramp_mesh_instance)
+	var ramp_collision := CollisionShape3D.new()
+	var ramp_shape := BoxShape3D.new()
+	ramp_shape.size = ramp_mesh.size
+	ramp_collision.shape = ramp_shape
+	ramp_body.add_child(ramp_collision)
+	add_child(ramp_body)
+
 	for i in range(12):
 		var rise := float(i + 1) * 0.66
 		var step_x := 231.0 - float(i) * 1.12
-		_add_static_box(station_name + "_StairStep_%02d" % i, Vector3(step_x, rise * 0.5, centre.z), Vector3(1.16, rise, 4.2), stair_mat)
+		var step_visual := MeshInstance3D.new()
+		step_visual.name = station_name + "_StairTread_%02d" % i
+		var tread_mesh := BoxMesh.new()
+		tread_mesh.size = Vector3(1.16, rise, 4.2)
+		step_visual.mesh = tread_mesh
+		step_visual.material_override = stair_mat
+		step_visual.position = Vector3(step_x, rise * 0.5, centre.z)
+		add_child(step_visual)
 	# Top landing touches the platform edge at x=217 and remains clear of JM Road.
 	_add_static_box(station_name + "_StairTopLanding", Vector3(216.0, 8.05, centre.z), Vector3(3.0, 0.3, 5.0), stair_mat)
 	# Side guards at the top and bottom make the access route easy to read.
