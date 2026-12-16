@@ -1,31 +1,31 @@
-# Handover – GTA Pune FC Road v1.5
+# Handover – GTA Pune FC Road v1.7
 
 ## Current checkpoint
-- Base: v1.3 + v1.4 city expansion.
-- New work: FC Road buildings, named shops and metro access stairs.
-- Branch: main.
-- Status: source committed; awaiting Godot 4.7.2 import and device test.
+- Base: v1.6 graphics foundation.
+- Branch: v1.7-visual-upgrade.
+- Target engine: Godot 4.7.2.
+- The current road and map layout is preserved; no new roads are added.
 
-## Added in v1.5
-- 3 double-storey buildings and 3 triple-storey buildings, distributed on both sides of FC Road.
-- 2 commercial buildings.
-- 4 FC Road shops: stationery, electronics, kirana and general store.
-- Access staircases for Deccan Gymkhana and Chhatrapati Sambhaji Udyan metro stations.
-- Continuous ramp collision under each staircase so the player can walk up; visible treads and collision-enabled landings.
-- Building collision volumes. Metro stair geometry is kept east of the JM Road carriageway.
+## v1.7 changes
+- Bal Gandharva rotated as a complete assembly to clear the JM Road corridor.
+- Tapari serving side now faces FC Road; imported mesh collision is generated at runtime.
+- Both metro stations have stair access on both sides, with ramp collision, treads, posts and sloped handrails outside the JM Road carriageway.
+- Main Building rebuilt as a complete U-shaped stone building using the supplied SketchUp references.
+- Amphitheatre detailing improved while retaining its closed roof.
+- Noise-textured roads/paving/stone, fuller trees, south-side FC Road footpath and kerbs.
+- Dummy traffic signals added at existing junctions.
 
-## Preserved
-- Existing campus, FC Road/Tapri asset, city road blockout and landmarks.
-- Player, camera, virtual joystick, Walk/Fly controls and mobile renderer.
+## Test in Godot 4.7.2
+1. Download the ZIP for branch v1.7-visual-upgrade.
+2. Extract it and open the root-level project.godot.
+3. Wait for imported assets and NoiseTexture2D resources to finish loading, then run the project.
+4. Inspect Bal Gandharva from Fly mode and confirm JM Road is clear.
+5. Confirm the tapari serving side faces FC Road.
+6. Walk up and down both sides of both metro stations; verify the ramp collision and handrails.
+7. Inspect the full Main Building and amphitheatre from multiple angles.
+8. Walk along FC Road and check the new footpath and dummy signal poles.
+9. Check performance on the Android device.
 
-## Download and test
-1. Download the repository ZIP from GitHub.
-2. Extract it and open the root-level project.godot in Godot 4.7.2.
-3. Wait for the GLB import to finish, then run the project.
-4. Check the buildings from Fly mode.
-5. In Walk mode, test collisions around the buildings and walk up/down both metro stair ramps.
-6. Confirm no stair geometry blocks the JM Road carriageway.
-
-## Limitations
-- Geometry and placement remain approximate low-poly blockouts.
-- Godot runtime, Android export, on-device movement and FPS have not yet been verified.
+## Verification status
+- Source updates are committed to this branch.
+- Godot editor/runtime and Android device testing have not been run in this environment; the project still needs your import and play test.
