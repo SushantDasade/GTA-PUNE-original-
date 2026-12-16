@@ -37,9 +37,17 @@ func _build_world() -> void:
 func _add_tapri() -> void:
 	var tapri := TapriScene.instantiate() as Node3D
 	tapri.name = "FC_Road_Tapri"
-	# FC Road south sidewalk. The model's +Z customer-facing side points toward the player.
+	# The imported model's serving side is +Z; FC Road is to the south (-Z).
 	tapri.position = Vector3(12.0, 0.08, 139.2)
+	tapri.rotation.y = PI
 	add_child(tapri)
+	_add_imported_mesh_collisions(tapri)
+
+func _add_imported_mesh_collisions(root: Node) -> void:
+	for child in root.get_children():
+		if child is MeshInstance3D and child.mesh != null:
+			child.create_trimesh_collision()
+		_add_imported_mesh_collisions(child)
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
