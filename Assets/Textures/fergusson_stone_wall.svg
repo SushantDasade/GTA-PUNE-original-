@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <filter id="stone-grain" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.075" numOctaves="3" seed="19" result="grain"/>
+      <feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono" result="soft-grain">
+        <feFuncA type="table" tableValues="0 0.18"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="soft-grain" mode="multiply"/>
+    </filter>
+    <pattern id="masonry" width="512" height="512" patternUnits="userSpaceOnUse">
+      <rect width="512" height="512" fill="#716b60"/>
+      <g stroke="#504b43" stroke-width="7" stroke-linejoin="round">
+        <path fill="#777267" d="M0 0H126L120 119H0Z"/>
+        <path fill="#625f56" d="M132 0H282L276 119H126Z"/>
+        <path fill="#81796b" d="M288 0H420L414 119H282Z"/>
+        <path fill="#6d695f" d="M426 0H512V119H420Z"/>
+        <path fill="#81796d" d="M0 127H78L72 247H0Z"/>
+        <path fill="#68645a" d="M84 127H230L224 247H78Z"/>
+        <path fill="#777064" d="M236 127H378L372 247H230Z"/>
+        <path fill="#625f56" d="M384 127H512V247H378Z"/>
+        <path fill="#68645b" d="M0 255H166L160 375H0Z"/>
+        <path fill="#7c7568" d="M172 255H334L328 375H166Z"/>
+        <path fill="#625e55" d="M340 255H512V375H334Z"/>
+        <path fill="#7b7569" d="M0 383H106L100 512H0Z"/>
+        <path fill="#625e55" d="M112 383H258L252 512H106Z"/>
+        <path fill="#81796c" d="M264 383H416L410 512H258Z"/>
+        <path fill="#6d685e" d="M422 383H512V512H416Z"/>
+      </g>
+      <g fill="none" stroke="#a49a85" stroke-width="2" opacity="0.5">
+        <path d="M8 8L118 8M140 8L274 8M296 8L412 8M434 8H504"/>
+        <path d="M8 135H70M92 135H218M244 135H366M392 135H504"/>
+        <path d="M8 263H158M180 263H322M348 263H504"/>
+        <path d="M8 391H98M120 391H246M272 391H404M430 391H504"/>
+      </g>
+      <g fill="#c2b69d" opacity="0.16">
+        <path d="M30 35l18-8 12 6-9 12-19 3zM182 53l25-10 14 9-7 15-28 1zM324 28l19-8 15 7-6 13-24 3z"/>
+        <path d="M22 176l20-7 12 9-8 14-24 0zM152 202l22-9 18 7-8 16-27 2zM300 166l18-7 16 8-8 13-23 0zM438 213l24-9 18 8-10 15-25 1z"/>
+        <path d="M48 304l22-8 15 8-8 14-26 2zM210 333l24-8 14 9-9 14-24 1zM386 295l22-8 15 9-8 14-26 0z"/>
+        <path d="M26 433l21-9 17 8-8 15-24 1zM156 463l25-9 15 8-8 15-25 2zM314 426l21-8 18 8-7 15-27 1zM448 472l25-8 16 9-9 14-27 0z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#masonry)" filter="url(#stone-grain)"/>
+</svg>
