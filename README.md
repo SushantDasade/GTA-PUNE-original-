@@ -6,6 +6,7 @@ A Godot 4.7.2 mobile prototype based around Fergusson College and the surroundin
 - Corrected the Fergusson College Main Building so its ornate Gothic front facade faces the south/courtyard approach.
 - Added arched entrance bays and windows, circular stone details, balcony rails, stone courses and richer stone materials.
 - Added FC Road shop fascia boards, awnings, sale placards, stock crates, dustbins and streetlights.
+- Added subtle procedural normal detail and footpath slab joints for better surface response.
 - Preserved the existing map, road layout, landmarks, player spawn and controls.
 - Balanced visual detail for the Godot mobile renderer.
 
