@@ -701,6 +701,12 @@ func _build_fc_roadside_improvements() -> void:
 	_add_static_box("Footpath_FC_South_Kerb_East", Vector3(133.0, 0.13, 118.15), Vector3(254.0, 0.24, 0.22), kerb)
 	_add_static_box("Footpath_FC_North_Kerb", Vector3(0.0, 0.13, 137.8), Vector3(520.0, 0.24, 0.22), kerb)
 
+	# Fine paving joints break the footpath into believable stone slabs.
+	var joint := _mat(Color(0.36, 0.35, 0.32), 0.98)
+	for x in range(-254, 255, 4):
+		if abs(x) > 8:
+			_add_road_marking(Vector3(float(x), 0.172, 116.7), Vector3(0.07, 0.018, 2.65), joint)
+
 func _build_traffic_signals() -> void:
 	# Static, non-functional traffic signal props at the existing road junctions.
 	var junctions := [
@@ -757,9 +763,28 @@ func _noise_mat(color: Color, roughness: float = 0.9, frequency: float = 0.06) -
 	var texture := NoiseTexture2D.new()
 	texture.width = 128
 	texture.height = 128
+	texture.generate_mipmaps = true
 	texture.seamless = true
 	texture.noise = noise
 	material.albedo_texture = texture
+	material.roughness_texture = texture
+
+	# Subtle procedural normal detail gives stone, asphalt and paving real light response
+	# without loading large external textures or pushing the mobile renderer too hard.
+	var normal_noise := FastNoiseLite.new()
+	normal_noise.frequency = frequency * 1.8
+	normal_noise.fractal_octaves = 3
+	var normal_texture := NoiseTexture2D.new()
+	normal_texture.width = 128
+	normal_texture.height = 128
+	normal_texture.generate_mipmaps = true
+	normal_texture.seamless = true
+	normal_texture.noise = normal_noise
+	normal_texture.as_normal_map = true
+	normal_texture.bump_strength = 0.55
+	material.normal_enabled = true
+	material.normal_texture = normal_texture
+	material.normal_scale = 0.28
 	material.uv1_scale = Vector3(5.0, 5.0, 5.0)
 	return material
 
