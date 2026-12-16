@@ -75,6 +75,12 @@ func _build_main_building() -> void:
 	var pale_trim := _mat(Color(0.68, 0.66, 0.59), 0.88)
 	var roof := _mat(Color(0.30, 0.17, 0.13), 0.91)
 	var glass := _mat(Color(0.045, 0.085, 0.105), 0.24)
+	var stone_texture := load("res://Assets/Textures/fergusson_stone_wall.svg") as Texture2D
+	if stone_texture != null:
+		stone.albedo_texture = stone_texture
+		tower_stone.albedo_texture = stone_texture
+		stone.uv1_scale = Vector3(2.2, 2.2, 2.2)
+		tower_stone.uv1_scale = Vector3(2.2, 2.2, 2.2)
 
 	# Preserve the U-shaped footprint and the existing collision volumes.
 	_add_static_box("MainBuilding_LeftWing", Vector3(-24.0, 5.0, -49.0), Vector3(15.0, 10.0, 48.0), stone)
