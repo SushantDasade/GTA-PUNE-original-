@@ -12,3 +12,9 @@
 - Collision: primary building bodies and street props use static collision helpers; facade ornamentation remains visual detail.
 - Pending: confirm exact second-gate position before placing the requested wada-pav cart; no second gate is currently defined in the source layout.
 - Verification: source committed to this branch. Godot parse/import, runtime, collision and Android FPS tests are still pending.
+
+
+## v1.9 Site-plan correction
+- Site-plan orientation pass: moved the complete U-shaped Main Building assembly to the marked north-east campus position (world centre x=132, z=-65), rotated its front entrance toward the west/parking side, and kept both wings extending behind the entrance.
+- Added a collision-enabled roadside wada pav cart at the user-marked west-side second-gate location (world centre x=-132, z=42), with its serving side facing the roadside.
+- Needs in-editor visual and collision testing in Godot 4.7.2; placement is based on the user's annotated overhead map, not surveyed coordinates.
