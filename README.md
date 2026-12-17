@@ -26,3 +26,8 @@ A Godot 4.7.2 mobile prototype based around Fergusson College and the surroundin
 
 ## Testing status
 GitHub source changes are committed. Godot import/runtime and Android device performance have not been tested in this environment. The wada-pav cart still needs the exact second-gate location confirmed before placement.
+
+
+### v1.9 site-plan correction
+- Site-plan orientation pass: moved the complete U-shaped Main Building assembly to the marked north-east campus position (world centre x=132, z=-65), rotated its front entrance toward the west/parking side, and kept both wings extending behind the entrance.
+- Added a collision-enabled roadside wada pav cart at the user-marked west-side second-gate location (world centre x=-132, z=42), with its serving side facing the roadside.
