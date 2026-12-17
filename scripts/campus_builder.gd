@@ -61,11 +61,15 @@ func build() -> void:
 	_build_landscape()
 	_build_fc_roadside_improvements()
 	_build_fc_street_details()
+	_build_wada_pav_cart()
 	_build_traffic_signals()
 	_add_sign("DECCAN EDUCATION SOCIETY", Vector3(0, 4.2, -79), 2.2)
 	_add_sign("FERGUSSON COLLEGE", Vector3(0, 2.8, -53.8), 1.7)
 
 func _build_main_building() -> void:
+	# Build the complete U-shaped Fergusson facade as one assembly, then orient
+	# its entrance toward the parking side shown in the user's marked site plan.
+	var first_building_child := get_child_count()
 	# Fergusson College's real FRONT facade faces the south/courtyard side (+Z).
 	# The earlier pass put the ornate facade on the rear (-Z), so the player saw
 	# a plain wall. Keep the established footprint and rebuild the visible face.
@@ -156,6 +160,13 @@ func _build_main_building() -> void:
 		var step_y := 0.12 + float(i) * 0.15
 		var step_z := -18.0 - float(i) * 0.82
 		_add_static_box("MainBuilding_EntranceStep_%02d" % i, Vector3(0.0, step_y, step_z), Vector3(15.0, 0.24 + float(i) * 0.08, 1.05), pale_trim)
+
+	# Site-plan correction: parking is on the west/left side of this building.
+	# Rotate the facade so the central entrance faces -X; the two long wings and
+	# rear cross-wing now extend away from the parking, retaining the U footprint.
+	_rotate_recent_children_around(first_building_child, Vector3(0.0, 0.0, -47.0), -PI * 0.5, "MainBuilding_OrientationPivot")
+	var building_pivot := get_node("MainBuilding_OrientationPivot") as Node3D
+	building_pivot.position = Vector3(120.0, 0.0, -65.0)
 
 
 func _build_library() -> void:
@@ -695,6 +706,31 @@ func _build_fc_street_details() -> void:
 		_add_static_cylinder("FCStreet_LampPole", Vector3(x, 3.35, 141.8), 0.10, 6.7, metal)
 		_add_static_box("FCStreet_LampArm", Vector3(x + 0.75, 6.45, 141.8), Vector3(1.5, 0.10, 0.10), metal)
 		_add_static_box("FCStreet_LampHead", Vector3(x + 1.38, 6.28, 141.8), Vector3(0.62, 0.18, 0.42), awning_cream)
+
+func _build_wada_pav_cart() -> void:
+	# Small roadside stall placed outside the west-side secondary gate, matching
+	# the exact roadside position marked in the user's overhead screenshot.
+	# All solid pieces use static collision-enabled helpers.
+	var body := _mat(Color(0.78, 0.20, 0.08), 0.84)
+	var wood := _mat(Color(0.38, 0.23, 0.12), 0.92)
+	var metal := _mat(Color(0.18, 0.20, 0.20), 0.68)
+	var canopy := _mat(Color(0.92, 0.78, 0.46), 0.88)
+	var glass := _mat(Color(0.18, 0.28, 0.28), 0.24)
+	var centre := Vector3(-132.0, 0.0, 42.0)
+	_add_static_box("WadaPavCart_Base", centre + Vector3(0, 0.72, 0), Vector3(4.2, 1.25, 2.5), body)
+	_add_static_box("WadaPavCart_Countertop", centre + Vector3(0, 1.42, 0), Vector3(4.5, 0.18, 2.7), wood)
+	_add_static_box("WadaPavCart_Canopy", centre + Vector3(0, 3.05, 0), Vector3(4.8, 0.22, 3.0), canopy)
+	for x_offset in [-1.95, 1.95]:
+		for z_offset in [-1.05, 1.05]:
+			_add_static_box("WadaPavCart_CanopyPost", centre + Vector3(x_offset, 2.25, z_offset), Vector3(0.12, 1.65, 0.12), metal)
+	_add_static_box("WadaPavCart_DisplayCase", centre + Vector3(0, 2.05, -0.82), Vector3(2.4, 0.85, 0.12), glass)
+	_add_static_box("WadaPavCart_FrontPanel", centre + Vector3(0, 0.75, -1.28), Vector3(3.7, 0.95, 0.12), wood)
+	_add_sign("HOT VADAPAV", centre + Vector3(0, 3.55, -1.58), 0.78)
+	# Two visible wheels and a small serving-side shelf.
+	for x_offset in [-1.45, 1.45]:
+		_add_static_cylinder("WadaPavCart_Wheel", centre + Vector3(x_offset, 0.38, 1.12), 0.42, 0.22, metal)
+	_add_static_box("WadaPavCart_SideShelf", centre + Vector3(0, 1.65, -1.55), Vector3(2.4, 0.12, 0.65), wood)
+
 
 func _build_fc_roadside_improvements() -> void:
 	var paving := _noise_mat(Color(0.58, 0.57, 0.53), 0.94, 0.10)
