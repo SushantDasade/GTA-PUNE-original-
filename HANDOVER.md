@@ -30,3 +30,9 @@
 ## Verification status
 - GitHub source changes are committed.
 - Godot editor parse/import, runtime, collision and Android device tests have not been run in this environment. Treat this as a test build until verified on your phone.
+
+
+## v1.9 site-plan correction
+- Site-plan orientation pass: moved the complete U-shaped Main Building assembly to the marked north-east campus position (world centre x=132, z=-65), rotated its front entrance toward the west/parking side, and kept both wings extending behind the entrance.
+- Added a collision-enabled roadside wada pav cart at the user-marked west-side second-gate location (world centre x=-132, z=42), with its serving side facing the roadside.
+- Open the v1.9-college-orientation branch in Godot 4.7.2 and visually confirm the entrance faces the parking, the wings extend away from it, and the cart sits outside the second gate without obstructing the road.
