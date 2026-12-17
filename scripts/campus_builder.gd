@@ -96,7 +96,7 @@ func _build_main_building() -> void:
 
 	# Deep red-brown tiled roof planes over the side wings and rear cross-wing.
 	for side in [-1.0, 1.0]:
-		var wing_x := side * 24.0
+		var wing_x: float = float(side) * 24.0
 		_add_roof_panel("MainBuilding_WingRoofA", Vector3(wing_x - 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), 0.22, roof)
 		_add_roof_panel("MainBuilding_WingRoofB", Vector3(wing_x + 3.6, 10.55, -49.0), Vector3(8.0, 0.62, 49.0), -0.22, roof)
 		_add_roof_panel("MainBuilding_EndPavilionRoofA", Vector3(wing_x - 1.8, 11.1, -27.0), Vector3(8.0, 0.52, 8.0), 0.20 * side, roof)
@@ -135,12 +135,12 @@ func _build_main_building() -> void:
 
 	# Deep verandah balconies between the central tower and end pavilions.
 	for side in [-1.0, 1.0]:
-		var balcony_x := side * 15.4
+		var balcony_x: float = float(side) * 15.4
 		_add_static_box("MainBuilding_BalconySlab", Vector3(balcony_x, 6.65, -22.95), Vector3(9.2, 0.28, 1.8), pale_trim)
 		_add_static_box("MainBuilding_BalconyFrontRail", Vector3(balcony_x, 7.55, -22.12), Vector3(9.2, 0.12, 0.14), trim)
 		_add_static_box("MainBuilding_BalconyTopRail", Vector3(balcony_x, 8.15, -22.12), Vector3(9.2, 0.12, 0.14), trim)
 		for post in range(13):
-			var px := balcony_x - 4.2 + float(post) * 0.7
+			var px: float = balcony_x - 4.2 + float(post) * 0.7
 			_add_static_box("MainBuilding_BalconyBaluster", Vector3(px, 7.85, -22.12), Vector3(0.10, 0.55, 0.10), pale_trim)
 		for support_x in [balcony_x - 3.8, balcony_x + 3.8]:
 			_add_pillar(Vector3(support_x, 0.0, -23.15), pale_trim, 0.18, 6.55)
