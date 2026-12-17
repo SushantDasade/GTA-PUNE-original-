@@ -166,7 +166,7 @@ func _build_main_building() -> void:
 	# rear cross-wing now extend away from the parking, retaining the U footprint.
 	_rotate_recent_children_around(first_building_child, Vector3(0.0, 0.0, -47.0), -PI * 0.5, "MainBuilding_OrientationPivot")
 	var building_pivot := get_node("MainBuilding_OrientationPivot") as Node3D
-	building_pivot.position = Vector3(120.0, 0.0, -65.0)
+	building_pivot.position = Vector3(132.0, 0.0, -65.0)
 
 
 func _build_library() -> void:
@@ -723,13 +723,23 @@ func _build_wada_pav_cart() -> void:
 	for x_offset in [-1.95, 1.95]:
 		for z_offset in [-1.05, 1.05]:
 			_add_static_box("WadaPavCart_CanopyPost", centre + Vector3(x_offset, 2.25, z_offset), Vector3(0.12, 1.65, 0.12), metal)
-	_add_static_box("WadaPavCart_DisplayCase", centre + Vector3(0, 2.05, -0.82), Vector3(2.4, 0.85, 0.12), glass)
-	_add_static_box("WadaPavCart_FrontPanel", centre + Vector3(0, 0.75, -1.28), Vector3(3.7, 0.95, 0.12), wood)
-	_add_sign("HOT VADAPAV", centre + Vector3(0, 3.55, -1.58), 0.78)
+	_add_static_box("WadaPavCart_DisplayCase", centre + Vector3(-2.08, 2.05, 0), Vector3(0.12, 0.85, 2.2), glass)
+	_add_static_box("WadaPavCart_FrontPanel", centre + Vector3(-2.12, 0.75, 0), Vector3(0.12, 0.95, 2.2), wood)
+	var cart_sign := Label3D.new()
+	cart_sign.name = "WadaPavCart_Sign"
+	cart_sign.text = "HOT VADAPAV"
+	cart_sign.position = centre + Vector3(-2.5, 3.55, 0)
+	cart_sign.rotation.y = -PI * 0.5
+	cart_sign.font_size = 25
+	cart_sign.pixel_size = 0.006
+	cart_sign.modulate = Color(0.96, 0.91, 0.75)
+	cart_sign.outline_size = 6
+	cart_sign.outline_modulate = Color(0.10, 0.12, 0.11)
+	add_child(cart_sign)
 	# Two visible wheels and a small serving-side shelf.
 	for x_offset in [-1.45, 1.45]:
 		_add_static_cylinder("WadaPavCart_Wheel", centre + Vector3(x_offset, 0.38, 1.12), 0.42, 0.22, metal)
-	_add_static_box("WadaPavCart_SideShelf", centre + Vector3(0, 1.65, -1.55), Vector3(2.4, 0.12, 0.65), wood)
+	_add_static_box("WadaPavCart_SideShelf", centre + Vector3(-2.42, 1.65, 0), Vector3(0.65, 0.12, 2.4), wood)
 
 
 func _build_fc_roadside_improvements() -> void:
